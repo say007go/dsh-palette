@@ -93,6 +93,12 @@ test('ships 47 dark and 38 light editor themes in display order', function () {
   for (const theme of internals.LIGHT_THEMES) assert.equal(theme.scheme, 'light')
   const ids = internals.THEMES.map(function (theme) { return theme.id })
   assert.equal(new Set(ids).size, ids.length)
+  const names = internals.THEMES.map(function (theme) { return theme.name.toLowerCase() })
+  assert.equal(new Set(names).size, names.length, 'theme names must be unique')
+  const palettes = internals.THEMES.map(function (theme) {
+    return [theme.bg, theme.bg1, theme.bg2, theme.fg, theme.muted, theme.accent, theme.red, theme.green, theme.yellow, theme.purple].join('|')
+  })
+  assert.equal(new Set(palettes).size, palettes.length, 'base palettes must be unique')
   for (const id of ids) assert.match(id, /^[a-z0-9][a-z0-9-]{0,47}$/)
 })
 
