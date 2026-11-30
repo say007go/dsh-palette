@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const CACHE_KEY = 'dsh.palette.preference'
     const LEGACY_CACHE_KEY = 'dsh.vscode-themes.preference'
 
-    // VS Code 市场、Base16 与经典编辑器主题：40 款深色 + 33 款浅色，覆盖经典、暖色、冷色、极简、高对比、复古与中性风格。
+    // VS Code 市场、Base16、Nightfox 与经典编辑器主题：47 款深色 + 38 款浅色，覆盖经典、暖色、冷色、极简、高对比、复古与中性风格。
     const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
@@ -66,7 +66,14 @@ window.__ModuleLoader__.load({
       { id: 'atelier-dune-dark', name: 'Atelier Dune Dark', bg: '#20201D', bg1: '#292824', bg2: '#3A382F', fg: '#A6A28C', muted: '#7D7A68', accent: '#6684E1', red: '#D73737', green: '#60AC39', yellow: '#AE9513', purple: '#B854D4' },
       { id: 'atelier-lakeside-dark', name: 'Atelier Lakeside Dark', bg: '#161B1D', bg1: '#1F292E', bg2: '#2F424D', fg: '#7EA2B4', muted: '#5A7B8C', accent: '#257FAD', red: '#D22D72', green: '#568C3B', yellow: '#8A8A0F', purple: '#5D5DB1' },
       { id: 'atelier-seaside-dark', name: 'Atelier Seaside Dark', bg: '#131513', bg1: '#242924', bg2: '#384738', fg: '#8CA68C', muted: '#687D68', accent: '#3D8FD1', red: '#E6193C', green: '#29A329', yellow: '#C3A300', purple: '#7D4E8D' },
-      { id: 'grayscale-dark', name: 'Grayscale Dark', bg: '#141414', bg1: '#1E1E1E', bg2: '#2B2B2B', fg: '#D6D6D6', muted: '#8C8C8C', accent: '#BFBFBF', red: '#A8A8A8', green: '#B8B8B8', yellow: '#C8C8C8', purple: '#9C9C9C' }
+      { id: 'grayscale-dark', name: 'Grayscale Dark', bg: '#141414', bg1: '#1E1E1E', bg2: '#2B2B2B', fg: '#D6D6D6', muted: '#8C8C8C', accent: '#BFBFBF', red: '#A8A8A8', green: '#B8B8B8', yellow: '#C8C8C8', purple: '#9C9C9C' },
+      { id: 'nightfox', name: 'Nightfox', bg: '#192330', bg1: '#131A24', bg2: '#212E3F', fg: '#CDCECF', muted: '#738091', accent: '#719CD6', red: '#C94F6D', green: '#81B29A', yellow: '#DBC074', purple: '#9D79D6' },
+      { id: 'duskfox', name: 'Duskfox', bg: '#232136', bg1: '#1D1A2B', bg2: '#2A273F', fg: '#E0DEF4', muted: '#6E6A86', accent: '#C4A7E7', red: '#EB6F92', green: '#3E8FB0', yellow: '#F6C177', purple: '#C4A7E7' },
+      { id: 'zenburn', name: 'Zenburn', bg: '#3F3F3F', bg1: '#2B2B2B', bg2: '#4F4F4F', fg: '#DCDCCC', muted: '#7F9F7F', accent: '#F0DFAF', red: '#CC9393', green: '#7F9F7F', yellow: '#F0DFAF', purple: '#DC8CC3' },
+      { id: 'base16-ocean-dark', name: 'Base16 Ocean Dark', bg: '#2B303B', bg1: '#343D46', bg2: '#4F5B66', fg: '#C0C5CE', muted: '#65737E', accent: '#8FA1B3', red: '#BF616A', green: '#A3BE8C', yellow: '#EBCB8B', purple: '#B48EAD' },
+      { id: 'base16-eighties-dark', name: 'Base16 Eighties Dark', bg: '#2D2D2D', bg1: '#393939', bg2: '#515151', fg: '#D3D0C8', muted: '#747369', accent: '#6699CC', red: '#F2777A', green: '#99CC99', yellow: '#FFCC66', purple: '#CC99CC' },
+      { id: 'catppuccin-macchiato', name: 'Catppuccin Macchiato', bg: '#24273A', bg1: '#1E2030', bg2: '#363A4F', fg: '#CAD3F5', muted: '#A5ADCB', accent: '#8AADF4', red: '#ED8796', green: '#A6DA95', yellow: '#EED49F', purple: '#C6A0F6' },
+      { id: 'catppuccin-frappe', name: 'Catppuccin Frappe', bg: '#303446', bg1: '#292C3C', bg2: '#414559', fg: '#C6D0F5', muted: '#A5ADCE', accent: '#8CAAEE', red: '#E78284', green: '#A6D189', yellow: '#E5C890', purple: '#CA9EE6' }
     ]
 
     for (const theme of DARK_THEMES) theme.scheme = 'dark'
@@ -104,7 +111,12 @@ window.__ModuleLoader__.load({
       { id: 'atelier-dune-light', name: 'Atelier Dune Light', bg: '#FEFBEC', bg1: '#F1EBDD', bg2: '#E8E4CF', fg: '#6E6B5E', muted: '#999580', accent: '#6684E1', red: '#D73737', green: '#60AC39', yellow: '#AE9513', purple: '#B854D4' },
       { id: 'atelier-lakeside-light', name: 'Atelier Lakeside Light', bg: '#EBF8FF', bg1: '#D9F0FA', bg2: '#C1E4F6', fg: '#516D7B', muted: '#7195A8', accent: '#257FAD', red: '#D22D72', green: '#568C3B', yellow: '#8A8A0F', purple: '#5D5DB1' },
       { id: 'atelier-seaside-light', name: 'Atelier Seaside Light', bg: '#F4FBF4', bg1: '#E6F2E6', bg2: '#C8D3C8', fg: '#5E6E5E', muted: '#809980', accent: '#3D8FD1', red: '#E6193C', green: '#29A329', yellow: '#C3A300', purple: '#7D4E8D' },
-      { id: 'grayscale-light', name: 'Grayscale Light', bg: '#F5F5F5', bg1: '#EBEBEB', bg2: '#DEDEDE', fg: '#2B2B2B', muted: '#767676', accent: '#4A4A4A', red: '#666666', green: '#555555', yellow: '#707070', purple: '#606060' }
+      { id: 'grayscale-light', name: 'Grayscale Light', bg: '#F5F5F5', bg1: '#EBEBEB', bg2: '#DEDEDE', fg: '#2B2B2B', muted: '#767676', accent: '#4A4A4A', red: '#666666', green: '#555555', yellow: '#707070', purple: '#606060' },
+      { id: 'dayfox', name: 'Dayfox', bg: '#F6F2EE', bg1: '#EAE4DE', bg2: '#DED8D2', fg: '#352C24', muted: '#837A72', accent: '#2848A9', red: '#A5222F', green: '#396847', yellow: '#AC5402', purple: '#6E33C4' },
+      { id: 'dawnfox', name: 'Dawnfox', bg: '#FAF4ED', bg1: '#F2E9E1', bg2: '#EADDD5', fg: '#575279', muted: '#9893A5', accent: '#286983', red: '#B4637A', green: '#618774', yellow: '#EA9D34', purple: '#907AA9' },
+      { id: 'zenburn-light', name: 'Zenburn Light', bg: '#F5F0E1', bg1: '#EFE9D8', bg2: '#E3DCC8', fg: '#3F3F3F', muted: '#6F6F5F', accent: '#5F7F5F', red: '#A05A5A', green: '#4F7F4F', yellow: '#8F6F00', purple: '#8F5F8F' },
+      { id: 'base16-ocean-light', name: 'Base16 Ocean Light', bg: '#EFF1F5', bg1: '#DFE1E8', bg2: '#C0C5CE', fg: '#2B303B', muted: '#65737E', accent: '#4F6D8C', red: '#BF616A', green: '#5F7F5F', yellow: '#9A6B00', purple: '#7F5F8F' },
+      { id: 'base16-eighties-light', name: 'Base16 Eighties Light', bg: '#F2F0EC', bg1: '#E8E6DF', bg2: '#D3D0C8', fg: '#2D2D2D', muted: '#747369', accent: '#4F7FA8', red: '#C94F52', green: '#4F8F4F', yellow: '#9A6B00', purple: '#8F5F8F' }
     ]
 
     for (const theme of LIGHT_THEMES) theme.scheme = 'light'
@@ -157,7 +169,14 @@ window.__ModuleLoader__.load({
       'atelier-dune-dark': 'atelier-dune-light',
       'atelier-lakeside-dark': 'atelier-lakeside-light',
       'atelier-seaside-dark': 'atelier-seaside-light',
-      'grayscale-dark': 'grayscale-light'
+      'grayscale-dark': 'grayscale-light',
+      nightfox: 'dayfox',
+      duskfox: 'dawnfox',
+      zenburn: 'zenburn-light',
+      'base16-ocean-dark': 'base16-ocean-light',
+      'base16-eighties-dark': 'base16-eighties-light',
+      'catppuccin-macchiato': 'catppuccin-latte',
+      'catppuccin-frappe': 'catppuccin-latte'
     }
 
     const DARK_FOR_LIGHT = {
@@ -193,7 +212,12 @@ window.__ModuleLoader__.load({
       'atelier-dune-light': 'atelier-dune-dark',
       'atelier-lakeside-light': 'atelier-lakeside-dark',
       'atelier-seaside-light': 'atelier-seaside-dark',
-      'grayscale-light': 'grayscale-dark'
+      'grayscale-light': 'grayscale-dark',
+      dayfox: 'nightfox',
+      dawnfox: 'duskfox',
+      'zenburn-light': 'zenburn',
+      'base16-ocean-light': 'base16-ocean-dark',
+      'base16-eighties-light': 'base16-eighties-dark'
     }
 
     function parseHex(value) {
