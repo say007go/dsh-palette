@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const CACHE_KEY = 'dsh.palette.preference'
     const LEGACY_CACHE_KEY = 'dsh.vscode-themes.preference'
 
-    // VS Code 市场、Base16、Nightfox 与经典编辑器主题：47 款深色 + 38 款浅色，覆盖经典、暖色、冷色、极简、高对比、复古与中性风格。
+    // VS Code 市场、Base16、Nightfox、经典编辑器与高饱和霓虹主题：55 款深色 + 45 款浅色，下拉按经典、高饱和、柔和、复古分组。
     const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
@@ -73,7 +73,15 @@ window.__ModuleLoader__.load({
       { id: 'base16-ocean-dark', name: 'Base16 Ocean Dark', bg: '#2B303B', bg1: '#343D46', bg2: '#4F5B66', fg: '#C0C5CE', muted: '#65737E', accent: '#8FA1B3', red: '#BF616A', green: '#A3BE8C', yellow: '#EBCB8B', purple: '#B48EAD' },
       { id: 'base16-eighties-dark', name: 'Base16 Eighties Dark', bg: '#2D2D2D', bg1: '#393939', bg2: '#515151', fg: '#D3D0C8', muted: '#747369', accent: '#6699CC', red: '#F2777A', green: '#99CC99', yellow: '#FFCC66', purple: '#CC99CC' },
       { id: 'catppuccin-macchiato', name: 'Catppuccin Macchiato', bg: '#24273A', bg1: '#1E2030', bg2: '#363A4F', fg: '#CAD3F5', muted: '#A5ADCB', accent: '#8AADF4', red: '#ED8796', green: '#A6DA95', yellow: '#EED49F', purple: '#C6A0F6' },
-      { id: 'catppuccin-frappe', name: 'Catppuccin Frappe', bg: '#303446', bg1: '#292C3C', bg2: '#414559', fg: '#C6D0F5', muted: '#A5ADCE', accent: '#8CAAEE', red: '#E78284', green: '#A6D189', yellow: '#E5C890', purple: '#CA9EE6' }
+      { id: 'catppuccin-frappe', name: 'Catppuccin Frappe', bg: '#303446', bg1: '#292C3C', bg2: '#414559', fg: '#C6D0F5', muted: '#A5ADCE', accent: '#8CAAEE', red: '#E78284', green: '#A6D189', yellow: '#E5C890', purple: '#CA9EE6' },
+      { id: 'cyberpunk', name: 'Cyberpunk', bg: '#07000F', bg1: '#0D001A', bg2: '#15002A', fg: '#FFFFFF', muted: '#B39DDB', accent: '#00F0FF', red: '#FF2A6D', green: '#39FF88', yellow: '#FFE600', purple: '#C400FF' },
+      { id: 'neon-noir', name: 'Neon Noir', bg: '#050814', bg1: '#0A0F22', bg2: '#11182E', fg: '#FFFFFF', muted: '#9DB4FF', accent: '#FF2E97', red: '#FF3355', green: '#00FFC8', yellow: '#FFD166', purple: '#B388FF' },
+      { id: 'vaporwave', name: 'Vaporwave', bg: '#10061F', bg1: '#190B2E', bg2: '#24103E', fg: '#FFFFFF', muted: '#C3A6E6', accent: '#FF6AD5', red: '#FF3864', green: '#00F0C8', yellow: '#FFE66D', purple: '#C774E8' },
+      { id: 'ultraviolet', name: 'Ultraviolet', bg: '#08000F', bg1: '#11001F', bg2: '#1B0030', fg: '#FFFFFF', muted: '#BFA8E0', accent: '#B026FF', red: '#FF2E97', green: '#00FFC6', yellow: '#FFE900', purple: '#7A00FF' },
+      { id: 'acid-pop', name: 'Acid Pop', bg: '#0A0F00', bg1: '#121A00', bg2: '#1A2400', fg: '#FFFFFF', muted: '#B8C77A', accent: '#CCFF00', red: '#FF0055', green: '#39FF14', yellow: '#FFEA00', purple: '#BF00FF' },
+      { id: 'synth-city', name: 'Synth City', bg: '#0A0B1A', bg1: '#12142B', bg2: '#1A1D38', fg: '#FFFFFF', muted: '#B4B8D8', accent: '#FF9E00', red: '#FF4D6D', green: '#00E5A0', yellow: '#FFD60A', purple: '#9D4EDD' },
+      { id: 'laser-lime', name: 'Laser Lime', bg: '#04120A', bg1: '#0A1F12', bg2: '#0F2917', fg: '#FFFFFF', muted: '#A3C9A8', accent: '#7CFF00', red: '#FF3B30', green: '#00FF88', yellow: '#F2FF00', purple: '#B388FF' },
+      { id: 'cherry-bomb', name: 'Cherry Bomb', bg: '#150006', bg1: '#22000B', bg2: '#2E0012', fg: '#FFFFFF', muted: '#D8A0A8', accent: '#FF2D55', red: '#FF1F3D', green: '#39FF14', yellow: '#FFD60A', purple: '#FF6EC7' }
     ]
 
     for (const theme of DARK_THEMES) theme.scheme = 'dark'
@@ -116,10 +124,60 @@ window.__ModuleLoader__.load({
       { id: 'dawnfox', name: 'Dawnfox', bg: '#FAF4ED', bg1: '#F2E9E1', bg2: '#EADDD5', fg: '#575279', muted: '#9893A5', accent: '#286983', red: '#B4637A', green: '#618774', yellow: '#EA9D34', purple: '#907AA9' },
       { id: 'zenburn-light', name: 'Zenburn Light', bg: '#F5F0E1', bg1: '#EFE9D8', bg2: '#E3DCC8', fg: '#3F3F3F', muted: '#6F6F5F', accent: '#5F7F5F', red: '#A05A5A', green: '#4F7F4F', yellow: '#8F6F00', purple: '#8F5F8F' },
       { id: 'base16-ocean-light', name: 'Base16 Ocean Light', bg: '#EFF1F5', bg1: '#DFE1E8', bg2: '#C0C5CE', fg: '#2B303B', muted: '#65737E', accent: '#4F6D8C', red: '#BF616A', green: '#5F7F5F', yellow: '#9A6B00', purple: '#7F5F8F' },
-      { id: 'base16-eighties-light', name: 'Base16 Eighties Light', bg: '#F2F0EC', bg1: '#E8E6DF', bg2: '#D3D0C8', fg: '#2D2D2D', muted: '#747369', accent: '#4F7FA8', red: '#C94F52', green: '#4F8F4F', yellow: '#9A6B00', purple: '#8F5F8F' }
+      { id: 'base16-eighties-light', name: 'Base16 Eighties Light', bg: '#F2F0EC', bg1: '#E8E6DF', bg2: '#D3D0C8', fg: '#2D2D2D', muted: '#747369', accent: '#4F7FA8', red: '#C94F52', green: '#4F8F4F', yellow: '#9A6B00', purple: '#8F5F8F' },
+      { id: 'cyberpunk-light', name: 'Cyberpunk Light', bg: '#FFF7F0', bg1: '#FFEFE4', bg2: '#FFE8F1', fg: '#12051F', muted: '#6B5B7B', accent: '#C2185B', red: '#D50032', green: '#007A5E', yellow: '#8A5A00', purple: '#6A00B8' },
+      { id: 'neon-pop-light', name: 'Neon Pop Light', bg: '#FDFBFF', bg1: '#F7F2FF', bg2: '#F1EAFF', fg: '#1B0038', muted: '#6C5B8A', accent: '#7B00FF', red: '#D0004D', green: '#007A5E', yellow: '#8A5A00', purple: '#9D00FF' },
+      { id: 'vaporwave-light', name: 'Vaporwave Light', bg: '#FFF5FB', bg1: '#FFEBF7', bg2: '#FFE2F5', fg: '#2E0824', muted: '#8A5B7A', accent: '#C2187A', red: '#C2185B', green: '#00695C', yellow: '#8A5A00', purple: '#7B1FA2' },
+      { id: 'ultraviolet-light', name: 'Ultraviolet Light', bg: '#F8F4FF', bg1: '#F0E8FF', bg2: '#EADFFF', fg: '#24003B', muted: '#755B8A', accent: '#6A00D9', red: '#C2185B', green: '#00796B', yellow: '#8A5A00', purple: '#8A00D4' },
+      { id: 'acid-pop-light', name: 'Acid Pop Light', bg: '#FAFFE8', bg1: '#F1FFD1', bg2: '#E8FFC2', fg: '#1C2A00', muted: '#647A3A', accent: '#6B8E00', red: '#C21807', green: '#2E7D32', yellow: '#8A6A00', purple: '#7B00B8' },
+      { id: 'synth-city-light', name: 'Synth City Light', bg: '#FFF8F0', bg1: '#FFEFE0', bg2: '#FFE8D0', fg: '#241100', muted: '#7A5B3A', accent: '#C2410C', red: '#C2185B', green: '#00796B', yellow: '#8A5A00', purple: '#6A1B9A' },
+      { id: 'cherry-bomb-light', name: 'Cherry Bomb Light', bg: '#FFF5F8', bg1: '#FFE8F0', bg2: '#FFDDE9', fg: '#30081A', muted: '#8A5B6A', accent: '#C2185B', red: '#C21807', green: '#00695C', yellow: '#8A5A00', purple: '#8A00B8' }
     ]
 
     for (const theme of LIGHT_THEMES) theme.scheme = 'light'
+
+    // 下拉菜单按风格分组；这里只调整显示顺序，不改变主题数据数组与配对关系。
+    const DARK_GROUPS = [
+      { id: 'classic', label: '经典', ids: ['ayu-dark', 'ayu-mirage', 'dracula', 'github-dark', 'github-dark-high-contrast', 'gruvbox-dark-soft', 'material-palenight', 'night-owl', 'one-dark-pro', 'solarized-dark', 'tokyo-night-moon', 'tokyo-night-night', 'tokyo-night-storm', 'darcula'] },
+      { id: 'vivid', label: '高饱和', ids: ['horizon', 'andromeda', 'aura', 'cobalt2', 'monokai', 'shades-of-purple', 'synthwave-84', 'cyberpunk', 'neon-noir', 'vaporwave', 'ultraviolet', 'acid-pop', 'synth-city', 'laser-lime', 'cherry-bomb'] },
+      { id: 'soft', label: '柔和', ids: ['catppuccin-mocha', 'everforest-dark', 'github-dark-dimmed', 'kanagawa-dragon', 'kanagawa-wave', 'nord', 'rose-pine', 'rose-pine-moon', 'vitesse-dark', 'poimandres', 'iceberg-dark', 'grayscale-dark', 'nightfox', 'duskfox', 'catppuccin-macchiato', 'catppuccin-frappe'] },
+      { id: 'retro', label: '复古', ids: ['tomorrow-night', 'oceanic-next', 'seoul256', 'base16-default-dark', 'atelier-dune-dark', 'atelier-lakeside-dark', 'atelier-seaside-dark', 'zenburn', 'base16-ocean-dark', 'base16-eighties-dark'] }
+    ]
+    const LIGHT_GROUPS = [
+      { id: 'classic', label: '经典', ids: ['alucard', 'ayu-light', 'github-light', 'github-light-high-contrast', 'material-lighter', 'night-owl-light', 'one-light', 'solarized-light', 'tokyo-night-day', 'bluloco-light', 'fleet-light', 'visual-studio-light', 'xcode-light'] },
+      { id: 'vivid', label: '高饱和', ids: ['snazzy-light', 'cyberpunk-light', 'neon-pop-light', 'vaporwave-light', 'ultraviolet-light', 'acid-pop-light', 'synth-city-light', 'cherry-bomb-light'] },
+      { id: 'soft', label: '柔和', ids: ['catppuccin-latte', 'everforest-light', 'kanagawa-lotus', 'nord-light', 'rose-pine-dawn', 'vitesse-light', 'min-light', 'quiet-light', 'iceberg-light', 'grayscale-light', 'dayfox', 'dawnfox'] },
+      { id: 'retro', label: '复古', ids: ['gruvbox-light', 'papercolor-light', 'tomorrow', 'oceanic-next-light', 'seoul256-light', 'base16-default-light', 'atelier-dune-light', 'atelier-lakeside-light', 'atelier-seaside-light', 'zenburn-light', 'base16-ocean-light', 'base16-eighties-light'] }
+    ]
+
+    function groupThemes(themes, groups) {
+      const byId = new Map(themes.map(function (theme) { return [theme.id, theme] }))
+      const used = new Set()
+      const result = groups.map(function (group) {
+        const items = []
+        for (const id of group.ids) {
+          const theme = byId.get(id)
+          if (theme) {
+            items.push(theme)
+            used.add(id)
+          }
+        }
+        return { id: group.id, label: group.label, themes: items }
+      }).filter(function (group) { return group.themes.length > 0 })
+      const rest = themes.filter(function (theme) { return !used.has(theme.id) })
+      if (rest.length > 0) result.push({ id: 'other', label: '其他', themes: rest })
+      return result
+    }
+
+    function menuItemsFor(groups) {
+      const items = []
+      groups.forEach(function (group, index) {
+        if (index > 0) items.push({ type: 'separator', id: 'separator-' + group.id })
+        items.push({ type: 'label', id: 'label-' + group.id, text: group.label })
+        for (const theme of group.themes) items.push({ id: theme.id, label: theme.name })
+      })
+      return items
+    }
 
     const THEMES = DARK_THEMES.concat(LIGHT_THEMES)
     const THEME_MAP = new Map(THEMES.map(function (theme) { return [theme.id, theme] }))
@@ -176,7 +234,15 @@ window.__ModuleLoader__.load({
       'base16-ocean-dark': 'base16-ocean-light',
       'base16-eighties-dark': 'base16-eighties-light',
       'catppuccin-macchiato': 'catppuccin-latte',
-      'catppuccin-frappe': 'catppuccin-latte'
+      'catppuccin-frappe': 'catppuccin-latte',
+      cyberpunk: 'cyberpunk-light',
+      'neon-noir': 'neon-pop-light',
+      vaporwave: 'vaporwave-light',
+      ultraviolet: 'ultraviolet-light',
+      'acid-pop': 'acid-pop-light',
+      'synth-city': 'synth-city-light',
+      'laser-lime': 'acid-pop-light',
+      'cherry-bomb': 'cherry-bomb-light'
     }
 
     const DARK_FOR_LIGHT = {
@@ -217,7 +283,14 @@ window.__ModuleLoader__.load({
       dawnfox: 'duskfox',
       'zenburn-light': 'zenburn',
       'base16-ocean-light': 'base16-ocean-dark',
-      'base16-eighties-light': 'base16-eighties-dark'
+      'base16-eighties-light': 'base16-eighties-dark',
+      'cyberpunk-light': 'cyberpunk',
+      'neon-pop-light': 'neon-noir',
+      'vaporwave-light': 'vaporwave',
+      'ultraviolet-light': 'ultraviolet',
+      'acid-pop-light': 'acid-pop',
+      'synth-city-light': 'synth-city',
+      'cherry-bomb-light': 'cherry-bomb'
     }
 
     function parseHex(value) {
@@ -832,9 +905,8 @@ window.__ModuleLoader__.load({
       const label = kind === 'dark' ? '深色' : '浅色'
       const selected = THEME_MAP.get(props.value)
       const labelText = selected ? selected.name : '选择主题'
-      const items = props.items.map(function (item) {
-        return { id: item.id, label: item.name }
-      })
+      const grouped = groupThemes(props.items, props.groups || [])
+      const items = menuItemsFor(grouped)
       const chevron = h('span', { style: styles.chevronBox, 'aria-hidden': 'true' },
         IconChevronDownOutlineRegular
           ? h(IconChevronDownOutlineRegular, { width: 16, height: 16 })
@@ -882,8 +954,10 @@ window.__ModuleLoader__.load({
           style: styles.select,
           title: label + '主题',
           'aria-label': label + '主题'
-        }, props.items.map(function (item) {
-          return h('option', { key: item.id, value: item.id }, item.name)
+        }, grouped.map(function (group) {
+          return h('optgroup', { key: group.id, label: group.label }, group.themes.map(function (item) {
+            return h('option', { key: item.id, value: item.id }, item.name)
+          }))
         }))
       )
     }
@@ -1033,12 +1107,14 @@ window.__ModuleLoader__.load({
               kind: 'dark',
               value: state.darkThemeId,
               items: DARK_THEMES,
+              groups: DARK_GROUPS,
               onSelect: function (id) { selectTheme('dark', id) }
             }),
             h(ThemePicker, {
               kind: 'light',
               value: state.lightThemeId,
               items: LIGHT_THEMES,
+              groups: LIGHT_GROUPS,
               onSelect: function (id) { selectTheme('light', id) }
             })
           )
@@ -1092,6 +1168,10 @@ window.__ModuleLoader__.load({
       THEMES: THEMES,
       DARK_THEMES: DARK_THEMES,
       LIGHT_THEMES: LIGHT_THEMES,
+      DARK_GROUPS: DARK_GROUPS,
+      LIGHT_GROUPS: LIGHT_GROUPS,
+      groupThemes: groupThemes,
+      menuItemsFor: menuItemsFor,
       THEME_MAP: THEME_MAP,
       LIGHT_FOR_DARK: LIGHT_FOR_DARK,
       DARK_FOR_LIGHT: DARK_FOR_LIGHT,

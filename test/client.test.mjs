@@ -45,7 +45,8 @@ const EXPECTED_DARK_NAMES = [
   'Tomorrow Night', 'Oceanic Next', 'Seoul256', 'Iceberg Dark', 'Base16 Default Dark',
   'Atelier Dune Dark', 'Atelier Lakeside Dark', 'Atelier Seaside Dark', 'Grayscale Dark',
   'Nightfox', 'Duskfox', 'Zenburn', 'Base16 Ocean Dark', 'Base16 Eighties Dark',
-  'Catppuccin Macchiato', 'Catppuccin Frappe'
+  'Catppuccin Macchiato', 'Catppuccin Frappe',
+  'Cyberpunk', 'Neon Noir', 'Vaporwave', 'Ultraviolet', 'Acid Pop', 'Synth City', 'Laser Lime', 'Cherry Bomb'
 ])
 const EXPECTED_LIGHT_NAMES = [
   'Alucard', 'Ayu Light', 'Catppuccin Latte', 'Everforest Light', 'GitHub Light',
@@ -57,7 +58,8 @@ const EXPECTED_LIGHT_NAMES = [
 ].concat([
   'Tomorrow', 'Oceanic Next Light', 'Seoul256 Light', 'Iceberg Light', 'Base16 Default Light',
   'Atelier Dune Light', 'Atelier Lakeside Light', 'Atelier Seaside Light', 'Grayscale Light',
-  'Dayfox', 'Dawnfox', 'Zenburn Light', 'Base16 Ocean Light', 'Base16 Eighties Light'
+  'Dayfox', 'Dawnfox', 'Zenburn Light', 'Base16 Ocean Light', 'Base16 Eighties Light',
+  'Cyberpunk Light', 'Neon Pop Light', 'Vaporwave Light', 'Ultraviolet Light', 'Acid Pop Light', 'Synth City Light', 'Cherry Bomb Light'
 ])
 
 function textOf(node) {
@@ -82,11 +84,11 @@ test('module id matches the package id', function () {
   assert.deepEqual(client.inject, ['theme', 'slots'])
 })
 
-test('ships 47 dark and 38 light editor themes in display order', function () {
+test('ships 55 dark and 45 light editor themes in display order and four style groups', function () {
   const internals = client.__internals
-  assert.equal(internals.DARK_THEMES.length, 47)
-  assert.equal(internals.LIGHT_THEMES.length, 38)
-  assert.equal(internals.THEMES.length, 85)
+  assert.equal(internals.DARK_THEMES.length, 55)
+  assert.equal(internals.LIGHT_THEMES.length, 45)
+  assert.equal(internals.THEMES.length, 100)
   assert.deepEqual(internals.DARK_THEMES.map(function (theme) { return theme.name }), EXPECTED_DARK_NAMES)
   assert.deepEqual(internals.LIGHT_THEMES.map(function (theme) { return theme.name }), EXPECTED_LIGHT_NAMES)
   for (const theme of internals.DARK_THEMES) assert.equal(theme.scheme, 'dark')
@@ -100,6 +102,30 @@ test('ships 47 dark and 38 light editor themes in display order', function () {
   })
   assert.equal(new Set(palettes).size, palettes.length, 'base palettes must be unique')
   for (const id of ids) assert.match(id, /^[a-z0-9][a-z0-9-]{0,47}$/)
+
+  const groupedDark = internals.groupThemes(internals.DARK_THEMES, internals.DARK_GROUPS)
+  const groupedLight = internals.groupThemes(internals.LIGHT_THEMES, internals.LIGHT_GROUPS)
+  assert.deepEqual(groupedDark.map(function (group) { return group.label }), ['经典', '高饱和', '柔和', '复古'])
+  assert.deepEqual(groupedLight.map(function (group) { return group.label }), ['经典', '高饱和', '柔和', '复古'])
+  assert.deepEqual(groupedDark.map(function (group) { return group.themes.length }), [14, 15, 16, 10])
+  assert.deepEqual(groupedLight.map(function (group) { return group.themes.length }), [13, 8, 12, 12])
+  const darkGroupedIds = groupedDark.reduce(function (all, group) {
+    return all.concat(group.themes.map(function (theme) { return theme.id }))
+  }, [])
+  const lightGroupedIds = groupedLight.reduce(function (all, group) {
+    return all.concat(group.themes.map(function (theme) { return theme.id }))
+  }, [])
+  assert.deepEqual(darkGroupedIds.slice().sort(), internals.DARK_THEMES.map(function (theme) { return theme.id }).sort())
+  assert.deepEqual(lightGroupedIds.slice().sort(), internals.LIGHT_THEMES.map(function (theme) { return theme.id }).sort())
+
+  const darkMenuItems = internals.menuItemsFor(groupedDark)
+  const lightMenuItems = internals.menuItemsFor(groupedLight)
+  for (const entry of [darkMenuItems, lightMenuItems]) {
+    assert.deepEqual(entry.filter(function (item) { return item.type === 'label' }).map(function (item) { return item.text }), ['经典', '高饱和', '柔和', '复古'])
+    assert.equal(entry.filter(function (item) { return item.type === 'separator' }).length, 3)
+  }
+  assert.equal(darkMenuItems.filter(function (item) { return !item.type }).length, 55)
+  assert.equal(lightMenuItems.filter(function (item) { return !item.type }).length, 45)
 })
 
 test('pairs every theme with an opposite-scheme companion', function () {
@@ -416,9 +442,13 @@ test('one paired row applies overrides and saves immediately', async function ()
     let darkMenu = menuCalls[0]
     let lightMenu = menuCalls[1]
     assert.equal(darkMenu.selectedId, 'solarized-dark')
-    assert.equal(darkMenu.items.length, client.__internals.DARK_THEMES.length)
+    assert.equal(darkMenu.items.filter(function (item) { return !item.type }).length, client.__internals.DARK_THEMES.length)
+    assert.equal(darkMenu.items.filter(function (item) { return item.type === 'label' }).length, 4)
+    assert.equal(darkMenu.items.filter(function (item) { return item.type === 'separator' }).length, 3)
     assert.equal(lightMenu.selectedId, 'solarized-light')
-    assert.equal(lightMenu.items.length, client.__internals.LIGHT_THEMES.length)
+    assert.equal(lightMenu.items.filter(function (item) { return !item.type }).length, client.__internals.LIGHT_THEMES.length)
+    assert.equal(lightMenu.items.filter(function (item) { return item.type === 'label' }).length, 4)
+    assert.equal(lightMenu.items.filter(function (item) { return item.type === 'separator' }).length, 3)
     assert.equal(controls.children.some(function (child) { return child && child.props && child.props.role === 'switch' }), false)
 
     darkMenu.onSelect('nord')
