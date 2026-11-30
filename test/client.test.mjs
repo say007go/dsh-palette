@@ -13,8 +13,8 @@ globalThis.window = {
 }
 new Function('window', source)(globalThis.window)
 const stubReact = {
-  createElement() { return null },
-  useState() { return [null, function () {}] },
+  createElement(type, props, ...children) { return { type, props, children } },
+  useState(initial) { return [initial, function () {}] },
   useEffect() {}
 }
 const client = definition.factory(function (name) {
@@ -82,4 +82,36 @@ test('hex helpers behave', function () {
   assert.deepEqual(internals.parseHex('#1E1E2E'), { r: 30, g: 30, b: 46 })
   assert.equal(internals.mix('#000000', '#FFFFFF', 0.5), '#808080')
   assert.equal(internals.luminance('#FFFFFF'), 1)
+})
+
+test('settings row renders with the real React hook bindings', function () {
+  let component = null
+  const theme = {
+    register() { return function () {} },
+    getTheme() { return { preference: 'dark' } },
+    setTheme() {}
+  }
+  const slots = {
+    inject(key, callback) {
+      assert.equal(key, 'settings.general.item')
+      callback()
+      return function () {}
+    },
+    register(options, value) {
+      assert.equal(options.name, 'settings.general.item')
+      assert.equal(options.id, 'vscode-themes')
+      component = value
+      return function () {}
+    }
+  }
+  const ctx = {
+    theme: theme,
+    slots: slots,
+    on() { return function () {} },
+    effect() {}
+  }
+  client.apply(ctx)
+  assert.equal(typeof component, 'function')
+  const tree = component()
+  assert.ok(tree && tree.type === 'div', 'settings row did not render')
 })

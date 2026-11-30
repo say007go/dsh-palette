@@ -4,6 +4,7 @@ window.__ModuleLoader__.load({
     var exports = {}
     const React = require('react')
     const h = React.createElement
+    const { useState, useEffect } = React
 
     const SETTINGS_SLOT = 'settings.general.item'
     const ROW_ID = 'vscode-themes'
