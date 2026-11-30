@@ -1,12 +1,12 @@
 # dsh-vscode-themes
 
-DSH 配色插件：内置 29 款 VS Code 精选的低饱和主题（17 款深色 + 12 款浅色）。设置页同时保留“深色”“浅色”两个主题选择；界面当前处于哪种外观，就自动采用对应的一套。切换 DSH 原生外观或系统深浅色时自动跟随，不需要保存，也不需要重启 DSH。
+DSH 配色插件：内置 39 款 VS Code 精选的低饱和主题（23 款深色 + 16 款浅色）。设置页同时保留“深色”“浅色”两个主题选择；界面当前处于哪种外观，就自动采用对应的一套。切换 DSH 原生外观或系统深浅色时自动跟随，不需要保存，也不需要重启 DSH。
 
-当前版本：0.2.1。
+当前版本：0.3.0。
 
 ## 功能
 
-- 17 款深色、12 款浅色，共 29 款低饱和主题。
+- 23 款深色、16 款浅色，共 39 款低饱和主题。
 - 在“设置 → 通用 → 配色”中一行完成两套外观的主题选择。
 - 选择立即应用，并在后台自动保存；保存失败时行内出现“重试”。
 - 深色与浅色各自持久化，互不覆盖。
@@ -15,9 +15,9 @@ DSH 配色插件：内置 29 款 VS Code 精选的低饱和主题（17 款深色
 
 ## 主题
 
-深色（17）：Ayu Dark、Ayu Mirage、Catppuccin Mocha、Everforest Dark、GitHub Dark、GitHub Dark Dimmed、GitHub Dark High Contrast、Gruvbox Dark Soft、Horizon、Kanagawa Wave、Material Palenight、Nord、Rosé Pine Moon、Solarized Dark、Tokyo Night Moon、Tokyo Night Night、Tokyo Night Storm。
+深色（23）：Ayu Dark、Ayu Mirage、Catppuccin Mocha、Dracula、Everforest Dark、GitHub Dark、GitHub Dark Dimmed、GitHub Dark High Contrast、Gruvbox Dark Soft、Horizon、Kanagawa Dragon、Kanagawa Wave、Material Palenight、Night Owl、Nord、One Dark Pro、Rosé Pine、Rosé Pine Moon、Solarized Dark、Tokyo Night Moon、Tokyo Night Night、Tokyo Night Storm、Vitesse Dark。
 
-浅色（12）：Ayu Light、Catppuccin Latte、Everforest Light、GitHub Light、GitHub Light High Contrast、Gruvbox Light、Kanagawa Lotus、Material Lighter、Nord Light、Rosé Pine Dawn、Solarized Light、Tokyo Night Day。
+浅色（16）：Alucard、Ayu Light、Catppuccin Latte、Everforest Light、GitHub Light、GitHub Light High Contrast、Gruvbox Light、Kanagawa Lotus、Material Lighter、Night Owl Light、Nord Light、One Light、Rosé Pine Dawn、Solarized Light、Tokyo Night Day、Vitesse Light。
 
 ## 安装
 
@@ -81,7 +81,7 @@ dsh-vscode-themes/
   package.json            插件清单与 exports
   cordis.patch.yml        bundle patch，向宿主插件图插入 vscode-themes
   lib/index.js            宿主半边：偏好文件与 HTTP 路由
-  client/client.js        浏览器半边：29 套主题、token、override、设置行
+  client/client.js        浏览器半边：39 套主题、token、override、设置行
   test/client.test.mjs    客户端测试（11 个用例）
   test/host.test.mjs      宿主路由与偏好读写测试（7 个用例）
   README.md               本文件

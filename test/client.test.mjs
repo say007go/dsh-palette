@@ -34,15 +34,17 @@ const client = definition.factory(function (name) {
 })
 
 const EXPECTED_DARK_NAMES = [
-  'Ayu Dark', 'Ayu Mirage', 'Catppuccin Mocha', 'Everforest Dark', 'GitHub Dark',
+  'Ayu Dark', 'Ayu Mirage', 'Catppuccin Mocha', 'Dracula', 'Everforest Dark', 'GitHub Dark',
   'GitHub Dark Dimmed', 'GitHub Dark High Contrast', 'Gruvbox Dark Soft', 'Horizon',
-  'Kanagawa Wave', 'Material Palenight', 'Nord', 'Rosé Pine Moon', 'Solarized Dark',
-  'Tokyo Night Moon', 'Tokyo Night Night', 'Tokyo Night Storm'
+  'Kanagawa Dragon', 'Kanagawa Wave', 'Material Palenight', 'Night Owl', 'Nord',
+  'One Dark Pro', 'Rosé Pine', 'Rosé Pine Moon', 'Solarized Dark', 'Tokyo Night Moon',
+  'Tokyo Night Night', 'Tokyo Night Storm', 'Vitesse Dark'
 ]
 const EXPECTED_LIGHT_NAMES = [
-  'Ayu Light', 'Catppuccin Latte', 'Everforest Light', 'GitHub Light',
+  'Alucard', 'Ayu Light', 'Catppuccin Latte', 'Everforest Light', 'GitHub Light',
   'GitHub Light High Contrast', 'Gruvbox Light', 'Kanagawa Lotus', 'Material Lighter',
-  'Nord Light', 'Rosé Pine Dawn', 'Solarized Light', 'Tokyo Night Day'
+  'Night Owl Light', 'Nord Light', 'One Light', 'Rosé Pine Dawn', 'Solarized Light',
+  'Tokyo Night Day', 'Vitesse Light'
 ]
 
 function textOf(node) {
@@ -67,11 +69,11 @@ test('module id matches the package id', function () {
   assert.deepEqual(client.inject, ['theme', 'slots'])
 })
 
-test('ships 17 dark and 12 light VS Code themes in display order', function () {
+test('ships 23 dark and 16 light VS Code themes in display order', function () {
   const internals = client.__internals
-  assert.equal(internals.DARK_THEMES.length, 17)
-  assert.equal(internals.LIGHT_THEMES.length, 12)
-  assert.equal(internals.THEMES.length, 29)
+  assert.equal(internals.DARK_THEMES.length, 23)
+  assert.equal(internals.LIGHT_THEMES.length, 16)
+  assert.equal(internals.THEMES.length, 39)
   assert.deepEqual(internals.DARK_THEMES.map(function (theme) { return theme.name }), EXPECTED_DARK_NAMES)
   assert.deepEqual(internals.LIGHT_THEMES.map(function (theme) { return theme.name }), EXPECTED_LIGHT_NAMES)
   for (const theme of internals.DARK_THEMES) assert.equal(theme.scheme, 'dark')
@@ -99,6 +101,12 @@ test('pairs every theme with an opposite-scheme companion', function () {
     lightThemeId: 'github-light-high-contrast'
   })
   assert.deepEqual(internals.pairForTheme('horizon'), { darkThemeId: 'horizon', lightThemeId: 'github-light' })
+  assert.deepEqual(internals.pairForTheme('dracula'), { darkThemeId: 'dracula', lightThemeId: 'alucard' })
+  assert.deepEqual(internals.pairForTheme('night-owl-light'), { darkThemeId: 'night-owl', lightThemeId: 'night-owl-light' })
+  assert.deepEqual(internals.pairForTheme('one-dark-pro'), { darkThemeId: 'one-dark-pro', lightThemeId: 'one-light' })
+  assert.deepEqual(internals.pairForTheme('rose-pine'), { darkThemeId: 'rose-pine', lightThemeId: 'rose-pine-dawn' })
+  assert.deepEqual(internals.pairForTheme('kanagawa-dragon'), { darkThemeId: 'kanagawa-dragon', lightThemeId: 'kanagawa-lotus' })
+  assert.deepEqual(internals.pairForTheme('vitesse-light'), { darkThemeId: 'vitesse-dark', lightThemeId: 'vitesse-light' })
   assert.deepEqual(internals.pairForTheme('unknown'), {
     darkThemeId: internals.DEFAULT_DARK,
     lightThemeId: internals.DEFAULT_LIGHT
@@ -377,9 +385,9 @@ test('one paired row applies overrides and saves immediately', async function ()
     let darkMenu = menuCalls[0]
     let lightMenu = menuCalls[1]
     assert.equal(darkMenu.selectedId, 'solarized-dark')
-    assert.equal(darkMenu.items.length, 17)
+    assert.equal(darkMenu.items.length, client.__internals.DARK_THEMES.length)
     assert.equal(lightMenu.selectedId, 'solarized-light')
-    assert.equal(lightMenu.items.length, 12)
+    assert.equal(lightMenu.items.length, client.__internals.LIGHT_THEMES.length)
     assert.equal(controls.children.some(function (child) { return child && child.props && child.props.role === 'switch' }), false)
 
     darkMenu.onSelect('nord')
