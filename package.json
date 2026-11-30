@@ -1,7 +1,7 @@
 {
   "name": "dsh-palette",
   "version": "0.9.0",
-  "description": "轻量、简洁的 DeepSeek Harness 配色插件（非官方）：105 款主题（57 深色 + 48 浅色），按经典、高饱和、柔和、复古、暖色分组；只替换界面配色，不改变布局或加入装饰特效。",
+  "description": "轻量、简洁的 DeepSeek Harness 配色插件：105 款主题（57 深色 + 48 浅色），按经典、高饱和、柔和、复古、暖色分组；只替换界面配色，不改变布局或加入装饰特效。配色持续更新中。",
   "type": "module",
   "main": "./lib/index.js",
   "icon": "./icon.svg",
