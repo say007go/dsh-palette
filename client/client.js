@@ -451,22 +451,16 @@ window.__ModuleLoader__.load({
         backgroundPosition: 'right 10px center',
         backgroundSize: '12px 12px'
       },
-      save: {
-        height: '36px',
-        padding: '0 18px',
+      retry: {
+        padding: '0',
         border: 'none',
-        borderRadius: 'var(--dsw-radius-md, 8px)',
-        background: 'var(--dsw-alias-button-primary-fill, #F9FAFB)',
-        color: 'var(--dsw-alias-label-primary-foreground, #151517)',
+        background: 'none',
+        color: 'var(--dsw-alias-label-caption, #81858C)',
         font: 'inherit',
-        fontSize: '14px',
-        fontWeight: 500,
-        lineHeight: '22px',
+        fontSize: '12px',
+        lineHeight: '18px',
+        textDecoration: 'underline',
         cursor: 'pointer'
-      },
-      saveDisabled: {
-        opacity: 0.45,
-        cursor: 'default'
       },
       status: {
         fontSize: '12px',
@@ -595,6 +589,8 @@ window.__ModuleLoader__.load({
         }
       })()
 
+      let saveSequence = 0
+
       function ThemeRow() {
         const [state, setState] = useState(snapshot())
         const [status, setStatus] = useState(null)
@@ -608,7 +604,7 @@ window.__ModuleLoader__.load({
         const saving = status === 'saving'
         let statusText = ''
         if (saving) statusText = '保存中…'
-        else if (status === 'error') statusText = '保存失败，请重试'
+        else if (status === 'error') statusText = '保存失败'
         else if (!desired) statusText = ''
         else if (saved === desired) statusText = '已保存'
         else statusText = '未保存'
@@ -619,27 +615,26 @@ window.__ModuleLoader__.load({
           store.interacted = true
           store.desired = id
           applyTheme(id)
-          setStatus(null)
           emit()
+          persist(id)
         }
 
-        function onSave() {
-          if (!desired || saving) return
-          const target = desired
-          applyTheme(target)
+        function persist(target) {
+          if (!target) return
+          const seq = ++saveSequence
           setStatus('saving')
           requestPreference(target).then(function () {
+            if (seq !== saveSequence) return
             store.saved = target
             writeCache(target)
             setStatus(null)
             emit()
           }).catch(function (error) {
+            if (seq !== saveSequence) return
             console.warn('[vscode-themes] 保存主题偏好失败', error)
             setStatus('error')
           })
         }
-
-        const disabled = !desired || saving
         return h('div', { style: styles.row },
           h('div', { style: styles.text },
             h('div', { style: styles.title }, '配色')
@@ -657,13 +652,12 @@ window.__ModuleLoader__.load({
                 return h('option', { key: item.id, value: item.id }, item.name)
               })
             ),
-            h('button', {
+            statusText ? h('span', { style: status === 'error' ? Object.assign({}, styles.status, styles.statusError) : styles.status }, statusText) : null,
+            status === 'error' ? h('button', {
               type: 'button',
-              onClick: onSave,
-              disabled: disabled,
-              style: Object.assign({}, styles.save, disabled ? styles.saveDisabled : null)
-            }, '保存'),
-            statusText ? h('span', { style: status === 'error' ? Object.assign({}, styles.status, styles.statusError) : styles.status }, statusText) : null
+              onClick: function () { persist(desired) },
+              style: styles.retry
+            }, '重试') : null
           )
         )
       }

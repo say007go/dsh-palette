@@ -115,3 +115,42 @@ test('settings row renders with the real React hook bindings', function () {
   const tree = component()
   assert.ok(tree && tree.type === 'div', 'settings row did not render')
 })
+
+test('selecting a theme saves it automatically without a permanent save button', async function () {
+  const calls = []
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async function (url, options) {
+    calls.push({ url: String(url), options: options || {} })
+    return { ok: true, status: 200, json: async function () { return { ok: true, themeId: null } } }
+  }
+  try {
+    let component = null
+    const theme = {
+      register() { return function () {} },
+      getTheme() { return { preference: 'dark' } },
+      setTheme() {}
+    }
+    const slots = {
+      inject(key, callback) { callback(); return function () {} },
+      register(options, value) { component = value; return function () {} }
+    }
+    client.apply({
+      theme: theme,
+      slots: slots,
+      on() { return function () {} },
+      effect() {}
+    })
+    const tree = component()
+    const controls = tree.children[1]
+    const select = controls.children.find(function (child) { return child && child.type === 'select' })
+    assert.ok(select, 'no theme select rendered')
+    assert.equal(controls.children.some(function (child) { return child && child.type === 'button' }), false, 'save button should not always be visible')
+    select.props.onChange({ target: { value: 'nord' } })
+    await new Promise(function (resolve) { setTimeout(resolve, 0) })
+    const posts = calls.filter(function (call) { return call.options.method === 'POST' })
+    assert.equal(posts.length, 1)
+    assert.deepEqual(JSON.parse(posts[0].options.body), { themeId: 'nord' })
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})

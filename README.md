@@ -1,6 +1,6 @@
 # dsh-vscode-themes
 
-DSH 主题切换插件：内置 VS Code 市场精选的 17 款低饱和深色主题，选中即时预览，保存后自动记忆，不需要重启 DSH。
+DSH 主题切换插件：内置 VS Code 市场精选的 17 款低饱和深色主题，选中即时预览并自动保存，不需要重启 DSH。
 
 ## 主题
 
@@ -10,7 +10,7 @@ Rosé Pine Moon、Solarized Dark、Tokyo Night Moon、Tokyo Night Night、Tokyo 
 
 ## 使用
 
-设置 → 通用 → 配色。下拉选择主题即可立即预览；点击“保存”写入偏好，状态显示“已保存”。
+设置 → 通用 → 配色。下拉选择主题即可立即预览并自动保存，状态显示“已保存”；保存失败时行内出现“重试”。
 选择回内置的浅色 / 深色 / 跟随系统时，插件自动清除第三方主题偏好。
 
 ## 实现
@@ -28,4 +28,4 @@ Rosé Pine Moon、Solarized Dark、Tokyo Night Moon、Tokyo Night Night、Tokyo 
 
     node --test
 
-测试覆盖主题清单、token 完整性、正文与次级文字对比度、偏好文件读写、路由鉴权与错误处理。
+测试覆盖主题清单、token 完整性、正文与次级文字对比度、选择即保存、偏好文件读写、路由鉴权与错误处理。
