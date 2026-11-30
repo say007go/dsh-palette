@@ -46,7 +46,8 @@ const EXPECTED_DARK_NAMES = [
   'Atelier Dune Dark', 'Atelier Lakeside Dark', 'Atelier Seaside Dark', 'Grayscale Dark',
   'Nightfox', 'Duskfox', 'Zenburn', 'Base16 Ocean Dark', 'Base16 Eighties Dark',
   'Catppuccin Macchiato', 'Catppuccin Frappe',
-  'Cyberpunk', 'Neon Noir', 'Vaporwave', 'Ultraviolet', 'Acid Pop', 'Synth City', 'Laser Lime', 'Cherry Bomb'
+  'Cyberpunk', 'Neon Noir', 'Vaporwave', 'Ultraviolet', 'Acid Pop', 'Synth City', 'Laser Lime', 'Cherry Bomb',
+  'Cyberdream', 'Sonokai'
 ])
 const EXPECTED_LIGHT_NAMES = [
   'Alucard', 'Ayu Light', 'Catppuccin Latte', 'Everforest Light', 'GitHub Light',
@@ -59,7 +60,8 @@ const EXPECTED_LIGHT_NAMES = [
   'Tomorrow', 'Oceanic Next Light', 'Seoul256 Light', 'Iceberg Light', 'Base16 Default Light',
   'Atelier Dune Light', 'Atelier Lakeside Light', 'Atelier Seaside Light', 'Grayscale Light',
   'Dayfox', 'Dawnfox', 'Zenburn Light', 'Base16 Ocean Light', 'Base16 Eighties Light',
-  'Cyberpunk Light', 'Neon Pop Light', 'Vaporwave Light', 'Ultraviolet Light', 'Acid Pop Light', 'Synth City Light', 'Cherry Bomb Light'
+  'Peach Glow', 'Lilac Mist', 'Rosewater', 'Lavender Haze', 'Lime Fizz', 'Apricot Paper', 'Cherry Blossom',
+  'Cyberdream Light', 'Flexoki Light', 'Melange Light'
 ])
 
 function textOf(node) {
@@ -84,11 +86,11 @@ test('module id matches the package id', function () {
   assert.deepEqual(client.inject, ['theme', 'slots'])
 })
 
-test('ships 55 dark and 45 light editor themes in display order and four style groups', function () {
+test('ships 57 dark and 48 light editor themes in display order and four style groups', function () {
   const internals = client.__internals
-  assert.equal(internals.DARK_THEMES.length, 55)
-  assert.equal(internals.LIGHT_THEMES.length, 45)
-  assert.equal(internals.THEMES.length, 100)
+  assert.equal(internals.DARK_THEMES.length, 57)
+  assert.equal(internals.LIGHT_THEMES.length, 48)
+  assert.equal(internals.THEMES.length, 105)
   assert.deepEqual(internals.DARK_THEMES.map(function (theme) { return theme.name }), EXPECTED_DARK_NAMES)
   assert.deepEqual(internals.LIGHT_THEMES.map(function (theme) { return theme.name }), EXPECTED_LIGHT_NAMES)
   for (const theme of internals.DARK_THEMES) assert.equal(theme.scheme, 'dark')
@@ -106,9 +108,9 @@ test('ships 55 dark and 45 light editor themes in display order and four style g
   const groupedDark = internals.groupThemes(internals.DARK_THEMES, internals.DARK_GROUPS)
   const groupedLight = internals.groupThemes(internals.LIGHT_THEMES, internals.LIGHT_GROUPS)
   assert.deepEqual(groupedDark.map(function (group) { return group.label }), ['经典', '高饱和', '柔和', '复古'])
-  assert.deepEqual(groupedLight.map(function (group) { return group.label }), ['经典', '高饱和', '柔和', '复古'])
-  assert.deepEqual(groupedDark.map(function (group) { return group.themes.length }), [14, 15, 16, 10])
-  assert.deepEqual(groupedLight.map(function (group) { return group.themes.length }), [13, 8, 12, 12])
+  assert.deepEqual(groupedLight.map(function (group) { return group.label }), ['经典', '暖色', '柔和', '复古'])
+  assert.deepEqual(groupedDark.map(function (group) { return group.themes.length }), [18, 12, 17, 10])
+  assert.deepEqual(groupedLight.map(function (group) { return group.themes.length }), [15, 9, 12, 12])
   const darkGroupedIds = groupedDark.reduce(function (all, group) {
     return all.concat(group.themes.map(function (theme) { return theme.id }))
   }, [])
@@ -120,50 +122,42 @@ test('ships 55 dark and 45 light editor themes in display order and four style g
 
   const darkMenuItems = internals.menuItemsFor(groupedDark)
   const lightMenuItems = internals.menuItemsFor(groupedLight)
+  assert.deepEqual(darkMenuItems.filter(function (item) { return item.type === 'label' }).map(function (item) { return item.text }), ['经典', '高饱和', '柔和', '复古'])
+  assert.deepEqual(lightMenuItems.filter(function (item) { return item.type === 'label' }).map(function (item) { return item.text }), ['经典', '暖色', '柔和', '复古'])
   for (const entry of [darkMenuItems, lightMenuItems]) {
-    assert.deepEqual(entry.filter(function (item) { return item.type === 'label' }).map(function (item) { return item.text }), ['经典', '高饱和', '柔和', '复古'])
     assert.equal(entry.filter(function (item) { return item.type === 'separator' }).length, 3)
   }
-  assert.equal(darkMenuItems.filter(function (item) { return !item.type }).length, 55)
-  assert.equal(lightMenuItems.filter(function (item) { return !item.type }).length, 45)
+  assert.equal(darkMenuItems.filter(function (item) { return !item.type }).length, 57)
+  assert.equal(lightMenuItems.filter(function (item) { return !item.type }).length, 48)
 })
 
-test('pairs every theme with an opposite-scheme companion', function () {
+test('keeps optional opposite-scheme companions valid', function () {
   const internals = client.__internals
   const darkIds = new Set(internals.DARK_THEMES.map(function (theme) { return theme.id }))
   const lightIds = new Set(internals.LIGHT_THEMES.map(function (theme) { return theme.id }))
-  for (const theme of internals.DARK_THEMES) {
-    const light = internals.LIGHT_FOR_DARK[theme.id]
-    assert.ok(lightIds.has(light), theme.id + ' has no light pair')
+  for (const [darkId, lightId] of Object.entries(internals.LIGHT_FOR_DARK)) {
+    assert.ok(darkIds.has(darkId), darkId + ' has an unknown dark id')
+    assert.ok(lightIds.has(lightId), darkId + ' has an unknown light pair')
   }
-  for (const theme of internals.LIGHT_THEMES) {
-    const dark = internals.DARK_FOR_LIGHT[theme.id]
-    assert.ok(darkIds.has(dark), theme.id + ' has no dark pair')
+  for (const [lightId, darkId] of Object.entries(internals.DARK_FOR_LIGHT)) {
+    assert.ok(lightIds.has(lightId), lightId + ' has an unknown light id')
+    assert.ok(darkIds.has(darkId), lightId + ' has an unknown dark pair')
   }
+  assert.ok(Object.keys(internals.LIGHT_FOR_DARK).length < internals.DARK_THEMES.length)
+  assert.ok(Object.keys(internals.DARK_FOR_LIGHT).length < internals.LIGHT_THEMES.length)
+  assert.equal(internals.LIGHT_FOR_DARK.cyberpunk, undefined)
+  assert.equal(internals.DARK_FOR_LIGHT['cyberpunk-light'], undefined)
   assert.deepEqual(internals.pairForTheme('nord'), { darkThemeId: 'nord', lightThemeId: 'nord-light' })
   assert.deepEqual(internals.pairForTheme('github-light-high-contrast'), {
     darkThemeId: 'github-dark-high-contrast',
     lightThemeId: 'github-light-high-contrast'
   })
   assert.deepEqual(internals.pairForTheme('horizon'), { darkThemeId: 'horizon', lightThemeId: 'github-light' })
-  assert.deepEqual(internals.pairForTheme('dracula'), { darkThemeId: 'dracula', lightThemeId: 'alucard' })
-  assert.deepEqual(internals.pairForTheme('night-owl-light'), { darkThemeId: 'night-owl', lightThemeId: 'night-owl-light' })
-  assert.deepEqual(internals.pairForTheme('one-dark-pro'), { darkThemeId: 'one-dark-pro', lightThemeId: 'one-light' })
-  assert.deepEqual(internals.pairForTheme('rose-pine'), { darkThemeId: 'rose-pine', lightThemeId: 'rose-pine-dawn' })
-  assert.deepEqual(internals.pairForTheme('kanagawa-dragon'), { darkThemeId: 'kanagawa-dragon', lightThemeId: 'kanagawa-lotus' })
-  assert.deepEqual(internals.pairForTheme('vitesse-light'), { darkThemeId: 'vitesse-dark', lightThemeId: 'vitesse-light' })
-  assert.deepEqual(internals.pairForTheme('cobalt2'), { darkThemeId: 'cobalt2', lightThemeId: 'quiet-light' })
-  assert.deepEqual(internals.pairForTheme('synthwave-84'), { darkThemeId: 'synthwave-84', lightThemeId: 'snazzy-light' })
-  assert.deepEqual(internals.pairForTheme('fleet-light'), { darkThemeId: 'darcula', lightThemeId: 'fleet-light' })
-  assert.deepEqual(internals.pairForTheme('tomorrow-night'), { darkThemeId: 'tomorrow-night', lightThemeId: 'tomorrow' })
-  assert.deepEqual(internals.pairForTheme('grayscale-light'), { darkThemeId: 'grayscale-dark', lightThemeId: 'grayscale-light' })
-  assert.deepEqual(internals.pairForTheme('nightfox'), { darkThemeId: 'nightfox', lightThemeId: 'dayfox' })
-  assert.deepEqual(internals.pairForTheme('dayfox'), { darkThemeId: 'nightfox', lightThemeId: 'dayfox' })
-  assert.deepEqual(internals.pairForTheme('zenburn'), { darkThemeId: 'zenburn', lightThemeId: 'zenburn-light' })
-  assert.deepEqual(internals.pairForTheme('catppuccin-macchiato'), {
-    darkThemeId: 'catppuccin-macchiato',
-    lightThemeId: 'catppuccin-latte'
-  })
+  assert.deepEqual(internals.pairForTheme('cyberdream'), { darkThemeId: 'cyberdream', lightThemeId: 'cyberdream-light' })
+  assert.deepEqual(internals.pairForTheme('cyberpunk'), { darkThemeId: 'cyberpunk', lightThemeId: internals.DEFAULT_LIGHT })
+  assert.deepEqual(internals.pairForTheme('sonokai'), { darkThemeId: 'sonokai', lightThemeId: internals.DEFAULT_LIGHT })
+  assert.deepEqual(internals.pairForTheme('flexoki-light'), { darkThemeId: internals.DEFAULT_DARK, lightThemeId: 'flexoki-light' })
+  assert.deepEqual(internals.pairForTheme('melange-light'), { darkThemeId: internals.DEFAULT_DARK, lightThemeId: 'melange-light' })
   assert.deepEqual(internals.pairForTheme('unknown'), {
     darkThemeId: internals.DEFAULT_DARK,
     lightThemeId: internals.DEFAULT_LIGHT

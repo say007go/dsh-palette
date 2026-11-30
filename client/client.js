@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const CACHE_KEY = 'dsh.palette.preference'
     const LEGACY_CACHE_KEY = 'dsh.vscode-themes.preference'
 
-    // VS Code 市场、Base16、Nightfox、经典编辑器与高饱和霓虹主题：55 款深色 + 45 款浅色，下拉按经典、高饱和、柔和、复古分组。
+    // VS Code 市场、Base16、Nightfox、经典编辑器与 Neovim 社区主题：57 款深色 + 48 款浅色；深色按经典、高饱和、柔和、复古分组，浅色按经典、暖色、柔和、复古分组。
     const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
@@ -81,7 +81,9 @@ window.__ModuleLoader__.load({
       { id: 'acid-pop', name: 'Acid Pop', bg: '#0A0F00', bg1: '#121A00', bg2: '#1A2400', fg: '#FFFFFF', muted: '#B8C77A', accent: '#CCFF00', red: '#FF0055', green: '#39FF14', yellow: '#FFEA00', purple: '#BF00FF' },
       { id: 'synth-city', name: 'Synth City', bg: '#0A0B1A', bg1: '#12142B', bg2: '#1A1D38', fg: '#FFFFFF', muted: '#B4B8D8', accent: '#FF9E00', red: '#FF4D6D', green: '#00E5A0', yellow: '#FFD60A', purple: '#9D4EDD' },
       { id: 'laser-lime', name: 'Laser Lime', bg: '#04120A', bg1: '#0A1F12', bg2: '#0F2917', fg: '#FFFFFF', muted: '#A3C9A8', accent: '#7CFF00', red: '#FF3B30', green: '#00FF88', yellow: '#F2FF00', purple: '#B388FF' },
-      { id: 'cherry-bomb', name: 'Cherry Bomb', bg: '#150006', bg1: '#22000B', bg2: '#2E0012', fg: '#FFFFFF', muted: '#D8A0A8', accent: '#FF2D55', red: '#FF1F3D', green: '#39FF14', yellow: '#FFD60A', purple: '#FF6EC7' }
+      { id: 'cherry-bomb', name: 'Cherry Bomb', bg: '#150006', bg1: '#22000B', bg2: '#2E0012', fg: '#FFFFFF', muted: '#D8A0A8', accent: '#FF2D55', red: '#FF1F3D', green: '#39FF14', yellow: '#FFD60A', purple: '#FF6EC7' },
+      { id: 'cyberdream', name: 'Cyberdream', bg: '#16181A', bg1: '#1E2124', bg2: '#3C4048', fg: '#FFFFFF', muted: '#7B8496', accent: '#5EA1FF', red: '#FF6E5E', green: '#5EFF6C', yellow: '#F1FF5E', purple: '#BD5EFF', source: 'https://github.com/scottmckendry/cyberdream.nvim' },
+      { id: 'sonokai', name: 'Sonokai', bg: '#2C2E34', bg1: '#33353F', bg2: '#363944', fg: '#E2E2E3', muted: '#7F8490', accent: '#76CCE0', red: '#FC5D7C', green: '#9ED072', yellow: '#E7C664', purple: '#B39DF3', source: 'https://github.com/sainnhe/sonokai' }
     ]
 
     for (const theme of DARK_THEMES) theme.scheme = 'dark'
@@ -125,27 +127,31 @@ window.__ModuleLoader__.load({
       { id: 'zenburn-light', name: 'Zenburn Light', bg: '#F5F0E1', bg1: '#EFE9D8', bg2: '#E3DCC8', fg: '#3F3F3F', muted: '#6F6F5F', accent: '#5F7F5F', red: '#A05A5A', green: '#4F7F4F', yellow: '#8F6F00', purple: '#8F5F8F' },
       { id: 'base16-ocean-light', name: 'Base16 Ocean Light', bg: '#EFF1F5', bg1: '#DFE1E8', bg2: '#C0C5CE', fg: '#2B303B', muted: '#65737E', accent: '#4F6D8C', red: '#BF616A', green: '#5F7F5F', yellow: '#9A6B00', purple: '#7F5F8F' },
       { id: 'base16-eighties-light', name: 'Base16 Eighties Light', bg: '#F2F0EC', bg1: '#E8E6DF', bg2: '#D3D0C8', fg: '#2D2D2D', muted: '#747369', accent: '#4F7FA8', red: '#C94F52', green: '#4F8F4F', yellow: '#9A6B00', purple: '#8F5F8F' },
-      { id: 'cyberpunk-light', name: 'Cyberpunk Light', bg: '#FFF7F0', bg1: '#FFEFE4', bg2: '#FFE8F1', fg: '#12051F', muted: '#6B5B7B', accent: '#C2185B', red: '#D50032', green: '#007A5E', yellow: '#8A5A00', purple: '#6A00B8' },
-      { id: 'neon-pop-light', name: 'Neon Pop Light', bg: '#FDFBFF', bg1: '#F7F2FF', bg2: '#F1EAFF', fg: '#1B0038', muted: '#6C5B8A', accent: '#7B00FF', red: '#D0004D', green: '#007A5E', yellow: '#8A5A00', purple: '#9D00FF' },
-      { id: 'vaporwave-light', name: 'Vaporwave Light', bg: '#FFF5FB', bg1: '#FFEBF7', bg2: '#FFE2F5', fg: '#2E0824', muted: '#8A5B7A', accent: '#C2187A', red: '#C2185B', green: '#00695C', yellow: '#8A5A00', purple: '#7B1FA2' },
-      { id: 'ultraviolet-light', name: 'Ultraviolet Light', bg: '#F8F4FF', bg1: '#F0E8FF', bg2: '#EADFFF', fg: '#24003B', muted: '#755B8A', accent: '#6A00D9', red: '#C2185B', green: '#00796B', yellow: '#8A5A00', purple: '#8A00D4' },
-      { id: 'acid-pop-light', name: 'Acid Pop Light', bg: '#FAFFE8', bg1: '#F1FFD1', bg2: '#E8FFC2', fg: '#1C2A00', muted: '#647A3A', accent: '#6B8E00', red: '#C21807', green: '#2E7D32', yellow: '#8A6A00', purple: '#7B00B8' },
-      { id: 'synth-city-light', name: 'Synth City Light', bg: '#FFF8F0', bg1: '#FFEFE0', bg2: '#FFE8D0', fg: '#241100', muted: '#7A5B3A', accent: '#C2410C', red: '#C2185B', green: '#00796B', yellow: '#8A5A00', purple: '#6A1B9A' },
-      { id: 'cherry-bomb-light', name: 'Cherry Bomb Light', bg: '#FFF5F8', bg1: '#FFE8F0', bg2: '#FFDDE9', fg: '#30081A', muted: '#8A5B6A', accent: '#C2185B', red: '#C21807', green: '#00695C', yellow: '#8A5A00', purple: '#8A00B8' }
+      // 以下 7 款的 id 保留以兼容旧偏好；显示名按实际色相与明度重新命名。
+      { id: 'cyberpunk-light', name: 'Peach Glow', bg: '#FFF7F0', bg1: '#FFEFE4', bg2: '#FFE8F1', fg: '#12051F', muted: '#6B5B7B', accent: '#C2185B', red: '#D50032', green: '#007A5E', yellow: '#8A5A00', purple: '#6A00B8' },
+      { id: 'neon-pop-light', name: 'Lilac Mist', bg: '#FDFBFF', bg1: '#F7F2FF', bg2: '#F1EAFF', fg: '#1B0038', muted: '#6C5B8A', accent: '#7B00FF', red: '#D0004D', green: '#007A5E', yellow: '#8A5A00', purple: '#9D00FF' },
+      { id: 'vaporwave-light', name: 'Rosewater', bg: '#FFF5FB', bg1: '#FFEBF7', bg2: '#FFE2F5', fg: '#2E0824', muted: '#8A5B7A', accent: '#C2187A', red: '#C2185B', green: '#00695C', yellow: '#8A5A00', purple: '#7B1FA2' },
+      { id: 'ultraviolet-light', name: 'Lavender Haze', bg: '#F8F4FF', bg1: '#F0E8FF', bg2: '#EADFFF', fg: '#24003B', muted: '#755B8A', accent: '#6A00D9', red: '#C2185B', green: '#00796B', yellow: '#8A5A00', purple: '#8A00D4' },
+      { id: 'acid-pop-light', name: 'Lime Fizz', bg: '#FAFFE8', bg1: '#F1FFD1', bg2: '#E8FFC2', fg: '#1C2A00', muted: '#647A3A', accent: '#6B8E00', red: '#C21807', green: '#2E7D32', yellow: '#8A6A00', purple: '#7B00B8' },
+      { id: 'synth-city-light', name: 'Apricot Paper', bg: '#FFF8F0', bg1: '#FFEFE0', bg2: '#FFE8D0', fg: '#241100', muted: '#7A5B3A', accent: '#C2410C', red: '#C2185B', green: '#00796B', yellow: '#8A5A00', purple: '#6A1B9A' },
+      { id: 'cherry-bomb-light', name: 'Cherry Blossom', bg: '#FFF5F8', bg1: '#FFE8F0', bg2: '#FFDDE9', fg: '#30081A', muted: '#8A5B6A', accent: '#C2185B', red: '#C21807', green: '#00695C', yellow: '#8A5A00', purple: '#8A00B8' },
+      { id: 'cyberdream-light', name: 'Cyberdream Light', bg: '#FFFFFF', bg1: '#EAEAEA', bg2: '#ACACAC', fg: '#16181A', muted: '#7B8496', accent: '#0057D1', red: '#D11500', green: '#008B0C', yellow: '#997B00', purple: '#A018FF', source: 'https://github.com/scottmckendry/cyberdream.nvim' },
+      { id: 'flexoki-light', name: 'Flexoki Light', bg: '#FFFCF0', bg1: '#F2F0E5', bg2: '#E6E4D9', fg: '#100F0F', muted: '#6F6E69', accent: '#205EA6', red: '#AF3029', green: '#66800B', yellow: '#AD8301', purple: '#5E409D', source: 'https://github.com/kepano/flexoki' },
+      { id: 'melange-light', name: 'Melange Light', bg: '#F1F1F1', bg1: '#E9E1DB', bg2: '#D9D3CE', fg: '#54433A', muted: '#7D6658', accent: '#465AA4', red: '#BF0021', green: '#3A684A', yellow: '#A06D00', purple: '#904180', source: 'https://github.com/savq/melange-nvim' }
     ]
 
     for (const theme of LIGHT_THEMES) theme.scheme = 'light'
 
     // 下拉菜单按风格分组；这里只调整显示顺序，不改变主题数据数组与配对关系。
     const DARK_GROUPS = [
-      { id: 'classic', label: '经典', ids: ['ayu-dark', 'ayu-mirage', 'dracula', 'github-dark', 'github-dark-high-contrast', 'gruvbox-dark-soft', 'material-palenight', 'night-owl', 'one-dark-pro', 'solarized-dark', 'tokyo-night-moon', 'tokyo-night-night', 'tokyo-night-storm', 'darcula'] },
-      { id: 'vivid', label: '高饱和', ids: ['horizon', 'andromeda', 'aura', 'cobalt2', 'monokai', 'shades-of-purple', 'synthwave-84', 'cyberpunk', 'neon-noir', 'vaporwave', 'ultraviolet', 'acid-pop', 'synth-city', 'laser-lime', 'cherry-bomb'] },
-      { id: 'soft', label: '柔和', ids: ['catppuccin-mocha', 'everforest-dark', 'github-dark-dimmed', 'kanagawa-dragon', 'kanagawa-wave', 'nord', 'rose-pine', 'rose-pine-moon', 'vitesse-dark', 'poimandres', 'iceberg-dark', 'grayscale-dark', 'nightfox', 'duskfox', 'catppuccin-macchiato', 'catppuccin-frappe'] },
+      { id: 'classic', label: '经典', ids: ['ayu-dark', 'ayu-mirage', 'dracula', 'github-dark', 'github-dark-high-contrast', 'gruvbox-dark-soft', 'material-palenight', 'night-owl', 'one-dark-pro', 'solarized-dark', 'tokyo-night-moon', 'tokyo-night-night', 'tokyo-night-storm', 'darcula', 'andromeda', 'aura', 'monokai', 'sonokai'] },
+      { id: 'vivid', label: '高饱和', ids: ['shades-of-purple', 'cobalt2', 'synthwave-84', 'cyberdream', 'cyberpunk', 'neon-noir', 'vaporwave', 'ultraviolet', 'acid-pop', 'synth-city', 'laser-lime', 'cherry-bomb'] },
+      { id: 'soft', label: '柔和', ids: ['catppuccin-mocha', 'everforest-dark', 'github-dark-dimmed', 'kanagawa-dragon', 'kanagawa-wave', 'nord', 'rose-pine', 'rose-pine-moon', 'vitesse-dark', 'poimandres', 'iceberg-dark', 'grayscale-dark', 'nightfox', 'duskfox', 'catppuccin-macchiato', 'catppuccin-frappe', 'horizon'] },
       { id: 'retro', label: '复古', ids: ['tomorrow-night', 'oceanic-next', 'seoul256', 'base16-default-dark', 'atelier-dune-dark', 'atelier-lakeside-dark', 'atelier-seaside-dark', 'zenburn', 'base16-ocean-dark', 'base16-eighties-dark'] }
     ]
     const LIGHT_GROUPS = [
-      { id: 'classic', label: '经典', ids: ['alucard', 'ayu-light', 'github-light', 'github-light-high-contrast', 'material-lighter', 'night-owl-light', 'one-light', 'solarized-light', 'tokyo-night-day', 'bluloco-light', 'fleet-light', 'visual-studio-light', 'xcode-light'] },
-      { id: 'vivid', label: '高饱和', ids: ['snazzy-light', 'cyberpunk-light', 'neon-pop-light', 'vaporwave-light', 'ultraviolet-light', 'acid-pop-light', 'synth-city-light', 'cherry-bomb-light'] },
+      { id: 'classic', label: '经典', ids: ['alucard', 'ayu-light', 'github-light', 'github-light-high-contrast', 'material-lighter', 'night-owl-light', 'one-light', 'solarized-light', 'tokyo-night-day', 'bluloco-light', 'fleet-light', 'visual-studio-light', 'xcode-light', 'snazzy-light', 'cyberdream-light'] },
+      { id: 'warm', label: '暖色', ids: ['cyberpunk-light', 'neon-pop-light', 'vaporwave-light', 'ultraviolet-light', 'acid-pop-light', 'synth-city-light', 'cherry-bomb-light', 'flexoki-light', 'melange-light'] },
       { id: 'soft', label: '柔和', ids: ['catppuccin-latte', 'everforest-light', 'kanagawa-lotus', 'nord-light', 'rose-pine-dawn', 'vitesse-light', 'min-light', 'quiet-light', 'iceberg-light', 'grayscale-light', 'dayfox', 'dawnfox'] },
       { id: 'retro', label: '复古', ids: ['gruvbox-light', 'papercolor-light', 'tomorrow', 'oceanic-next-light', 'seoul256-light', 'base16-default-light', 'atelier-dune-light', 'atelier-lakeside-light', 'atelier-seaside-light', 'zenburn-light', 'base16-ocean-light', 'base16-eighties-light'] }
     ]
@@ -186,7 +192,7 @@ window.__ModuleLoader__.load({
     const DEFAULT_DARK = 'tokyo-night-storm'
     const DEFAULT_LIGHT = 'tokyo-night-day'
 
-    // 每套深色主题优先配合同家族的浅色主题；没有官方浅色时回退到观感接近的一款。
+    // 可选配对：只记录真实同源或观感接近的深浅组合；未列出的主题使用默认对侧主题。
     const LIGHT_FOR_DARK = {
       'ayu-dark': 'ayu-light',
       'ayu-mirage': 'ayu-light',
@@ -235,14 +241,7 @@ window.__ModuleLoader__.load({
       'base16-eighties-dark': 'base16-eighties-light',
       'catppuccin-macchiato': 'catppuccin-latte',
       'catppuccin-frappe': 'catppuccin-latte',
-      cyberpunk: 'cyberpunk-light',
-      'neon-noir': 'neon-pop-light',
-      vaporwave: 'vaporwave-light',
-      ultraviolet: 'ultraviolet-light',
-      'acid-pop': 'acid-pop-light',
-      'synth-city': 'synth-city-light',
-      'laser-lime': 'acid-pop-light',
-      'cherry-bomb': 'cherry-bomb-light'
+      cyberdream: 'cyberdream-light'
     }
 
     const DARK_FOR_LIGHT = {
@@ -284,13 +283,7 @@ window.__ModuleLoader__.load({
       'zenburn-light': 'zenburn',
       'base16-ocean-light': 'base16-ocean-dark',
       'base16-eighties-light': 'base16-eighties-dark',
-      'cyberpunk-light': 'cyberpunk',
-      'neon-pop-light': 'neon-noir',
-      'vaporwave-light': 'vaporwave',
-      'ultraviolet-light': 'ultraviolet',
-      'acid-pop-light': 'acid-pop',
-      'synth-city-light': 'synth-city',
-      'cherry-bomb-light': 'cherry-bomb'
+      'cyberdream-light': 'cyberdream'
     }
 
     function parseHex(value) {
