@@ -12,8 +12,8 @@ window.__ModuleLoader__.load({
     const CACHE_KEY = 'dsh.vscode-themes.preference'
     const BUILTIN = new Set(['light', 'dark', 'system'])
 
-    // VS Code 市场精选的低饱和深色主题，顺序与设置页下拉一致。
-    const THEMES = [
+    // VS Code 市场精选的低饱和深色主题；浅色主题随后补充。
+    const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
       { id: 'catppuccin-mocha', name: 'Catppuccin Mocha', bg: '#1E1E2E', bg1: '#181825', bg2: '#313244', fg: '#CDD6F4', muted: '#7F849C', accent: '#89B4FA', red: '#F38BA8', green: '#A6E3A1', yellow: '#F9E2AF', purple: '#CBA6F7' },
@@ -33,7 +33,67 @@ window.__ModuleLoader__.load({
       { id: 'tokyo-night-storm', name: 'Tokyo Night Storm', bg: '#24283B', bg1: '#1F2335', bg2: '#292E42', fg: '#C0CAF5', muted: '#565F89', accent: '#7AA2F7', red: '#F7768E', green: '#9ECE6A', yellow: '#E0AF68', purple: '#BB9AF7' }
     ]
 
+    for (const theme of DARK_THEMES) theme.scheme = 'dark'
+
+    const LIGHT_THEMES = [
+      { id: 'ayu-light', name: 'Ayu Light', bg: '#FAFAFA', bg1: '#F3F4F5', bg2: '#E7E8E9', fg: '#5C6166', muted: '#8A9199', accent: '#FA8D3E', red: '#F07171', green: '#86B300', yellow: '#F2AE49', purple: '#A37ACC' },
+      { id: 'catppuccin-latte', name: 'Catppuccin Latte', bg: '#EFF1F5', bg1: '#E6E9EF', bg2: '#DCE0E8', fg: '#4C4F69', muted: '#6C6F85', accent: '#1E66F5', red: '#D20F39', green: '#40A02B', yellow: '#DF8E1D', purple: '#8839EF' },
+      { id: 'everforest-light', name: 'Everforest Light', bg: '#FDF6E3', bg1: '#F4F0D9', bg2: '#EFEBD4', fg: '#5C6A72', muted: '#939F91', accent: '#8DA101', red: '#F85552', green: '#8DA101', yellow: '#DFA000', purple: '#DF69BA' },
+      { id: 'github-light', name: 'GitHub Light', bg: '#FFFFFF', bg1: '#F6F8FA', bg2: '#EAEEF2', fg: '#1F2328', muted: '#656D76', accent: '#0969DA', red: '#CF222E', green: '#1A7F37', yellow: '#9A6700', purple: '#8250DF' },
+      { id: 'github-light-high-contrast', name: 'GitHub Light High Contrast', bg: '#FFFFFF', bg1: '#F6F8FA', bg2: '#EAEEF2', fg: '#0A0C10', muted: '#57606A', accent: '#0349B4', red: '#A40E26', green: '#055D20', yellow: '#7D4E00', purple: '#622CBC' },
+      { id: 'gruvbox-light', name: 'Gruvbox Light', bg: '#FBF1C7', bg1: '#F2E5BC', bg2: '#EBDBB2', fg: '#3C3836', muted: '#7C6F64', accent: '#B57614', red: '#9D0006', green: '#79740E', yellow: '#B57614', purple: '#8F3F71' },
+      { id: 'kanagawa-lotus', name: 'Kanagawa Lotus', bg: '#F2ECBC', bg1: '#E7DBA0', bg2: '#D8CFA0', fg: '#545464', muted: '#8A8980', accent: '#CC6D00', red: '#C84053', green: '#6F894E', yellow: '#DE9800', purple: '#B35B79' },
+      { id: 'material-lighter', name: 'Material Lighter', bg: '#FAFAFA', bg1: '#F5F5F5', bg2: '#EEEEEE', fg: '#455A64', muted: '#90A4AE', accent: '#F76D47', red: '#E53935', green: '#91B859', yellow: '#F6A434', purple: '#7C4DFF' },
+      { id: 'nord-light', name: 'Nord Light', bg: '#ECEFF4', bg1: '#E5E9F0', bg2: '#D8DEE9', fg: '#2E3440', muted: '#4C566A', accent: '#5E81AC', red: '#BF616A', green: '#A3BE8C', yellow: '#EBCB8B', purple: '#B48EAD' },
+      { id: 'rose-pine-dawn', name: 'Rosé Pine Dawn', bg: '#FAF4ED', bg1: '#F2E9E1', bg2: '#E9DDD3', fg: '#575279', muted: '#9893A5', accent: '#D7827E', red: '#B4637A', green: '#56949F', yellow: '#EA9D34', purple: '#907AA9' },
+      { id: 'solarized-light', name: 'Solarized Light', bg: '#FDF6E3', bg1: '#EEE8D5', bg2: '#E4DDC8', fg: '#586E75', muted: '#93A1A1', accent: '#268BD2', red: '#DC322F', green: '#859900', yellow: '#B58900', purple: '#6C71C4' },
+      { id: 'tokyo-night-day', name: 'Tokyo Night Day', bg: '#E1E2E7', bg1: '#D9DAE0', bg2: '#C4C8DA', fg: '#3760BF', muted: '#8990B3', accent: '#2E7DE9', red: '#F52A65', green: '#587539', yellow: '#8C6C3E', purple: '#9854F1' }
+    ]
+
+    for (const theme of LIGHT_THEMES) theme.scheme = 'light'
+
+    const THEMES = DARK_THEMES.concat(LIGHT_THEMES)
     const THEME_MAP = new Map(THEMES.map(function (theme) { return [theme.id, theme] }))
+    const DARK_SET = new Set(DARK_THEMES.map(function (theme) { return theme.id }))
+    const LIGHT_SET = new Set(LIGHT_THEMES.map(function (theme) { return theme.id }))
+    const DEFAULT_DARK = 'tokyo-night-storm'
+    const DEFAULT_LIGHT = 'tokyo-night-day'
+
+    // 每套深色主题优先配合同家族的浅色主题；没有官方浅色时回退到观感接近的一款。
+    const LIGHT_FOR_DARK = {
+      'ayu-dark': 'ayu-light',
+      'ayu-mirage': 'ayu-light',
+      'catppuccin-mocha': 'catppuccin-latte',
+      'everforest-dark': 'everforest-light',
+      'github-dark': 'github-light',
+      'github-dark-dimmed': 'github-light',
+      'github-dark-high-contrast': 'github-light-high-contrast',
+      'gruvbox-dark-soft': 'gruvbox-light',
+      horizon: 'github-light',
+      'kanagawa-wave': 'kanagawa-lotus',
+      'material-palenight': 'material-lighter',
+      nord: 'nord-light',
+      'rose-pine-moon': 'rose-pine-dawn',
+      'solarized-dark': 'solarized-light',
+      'tokyo-night-moon': 'tokyo-night-day',
+      'tokyo-night-night': 'tokyo-night-day',
+      'tokyo-night-storm': 'tokyo-night-day'
+    }
+
+    const DARK_FOR_LIGHT = {
+      'ayu-light': 'ayu-dark',
+      'catppuccin-latte': 'catppuccin-mocha',
+      'everforest-light': 'everforest-dark',
+      'github-light': 'github-dark',
+      'github-light-high-contrast': 'github-dark-high-contrast',
+      'gruvbox-light': 'gruvbox-dark-soft',
+      'kanagawa-lotus': 'kanagawa-wave',
+      'material-lighter': 'material-palenight',
+      'nord-light': 'nord',
+      'rose-pine-dawn': 'rose-pine-moon',
+      'solarized-light': 'solarized-dark',
+      'tokyo-night-day': 'tokyo-night-storm'
+    }
 
     function parseHex(value) {
       const text = String(value || '').trim()
@@ -106,10 +166,11 @@ window.__ModuleLoader__.load({
       const green = palette.green
       const yellow = palette.yellow
       const purple = palette.purple
-      const secondary = mix(fg, bg, 0.2)
-      const tertiary = mix(fg, bg, 0.36)
-      const caption = mix(fg, bg, 0.52)
-      const dimmed = mix(fg, bg, 0.7)
+      const lightSurface = luminance(bg) > 0.5
+      const secondary = mix(fg, bg, lightSurface ? 0.12 : 0.2)
+      const tertiary = mix(fg, bg, lightSurface ? 0.3 : 0.36)
+      const caption = mix(fg, bg, lightSurface ? 0.46 : 0.52)
+      const dimmed = mix(fg, bg, lightSurface ? 0.66 : 0.7)
       return {
         '--dsw-alias-bg-base': bg,
         '--dsw-alias-bg-document-preview': bg,
@@ -307,11 +368,30 @@ window.__ModuleLoader__.load({
       }
     }
 
-    const store = { desired: null, saved: null, hydrated: false, interacted: false }
+    const store = {
+      mode: 'manual',
+      themeId: null,
+      darkThemeId: DEFAULT_DARK,
+      lightThemeId: DEFAULT_LIGHT,
+      desired: null,
+      saved: null,
+      status: null,
+      hydrated: false,
+      interacted: false
+    }
     const listeners = new Set()
 
     function snapshot() {
-      return { desired: store.desired, saved: store.saved, hydrated: store.hydrated }
+      return {
+        mode: store.mode,
+        themeId: store.themeId,
+        darkThemeId: store.darkThemeId,
+        lightThemeId: store.lightThemeId,
+        desired: store.desired,
+        saved: store.saved,
+        status: store.status,
+        hydrated: store.hydrated
+      }
     }
 
     function emit() {
@@ -338,32 +418,99 @@ window.__ModuleLoader__.load({
       return url.pathname + url.search
     }
 
+    function normalizePreference(value) {
+      if (!value || typeof value !== 'object') return null
+      const mode = value.mode === 'system' ? 'system' : 'manual'
+      const themeId = typeof value.themeId === 'string' && THEME_MAP.has(value.themeId) ? value.themeId : null
+      const darkThemeId = typeof value.darkThemeId === 'string' && DARK_SET.has(value.darkThemeId) ? value.darkThemeId : DEFAULT_DARK
+      const lightThemeId = typeof value.lightThemeId === 'string' && LIGHT_SET.has(value.lightThemeId) ? value.lightThemeId : DEFAULT_LIGHT
+      if (mode === 'system') {
+        return { mode: 'system', themeId: null, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+      }
+      if (!themeId) return null
+      return { mode: 'manual', themeId: themeId, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+    }
+
+    function makePreference(mode, themeId, darkThemeId, lightThemeId) {
+      if (mode === 'system') return { mode: 'system', themeId: null, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+      if (!themeId) return null
+      return { mode: 'manual', themeId: themeId, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+    }
+
+    function samePreference(first, second) {
+      if (!first || !second) return first === second
+      return first.mode === second.mode &&
+        first.themeId === second.themeId &&
+        first.darkThemeId === second.darkThemeId &&
+        first.lightThemeId === second.lightThemeId
+    }
+
+    function currentPreference() {
+      return makePreference(store.mode, store.themeId, store.darkThemeId, store.lightThemeId)
+    }
+
+    function preferenceOfState(state) {
+      return makePreference(state.mode, state.themeId, state.darkThemeId, state.lightThemeId)
+    }
+
+    function currentScheme() {
+      try {
+        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+      } catch (error) {}
+      return 'dark'
+    }
+
+    function resolvePreferenceTheme(preference, scheme) {
+      if (!preference) return null
+      if (preference.mode === 'system') return scheme === 'light' ? preference.lightThemeId : preference.darkThemeId
+      return preference.themeId
+    }
+
+    function pairForTheme(themeId) {
+      if (themeId && LIGHT_SET.has(themeId)) {
+        return { darkThemeId: DARK_FOR_LIGHT[themeId] || DEFAULT_DARK, lightThemeId: themeId }
+      }
+      if (themeId && DARK_SET.has(themeId)) {
+        return { darkThemeId: themeId, lightThemeId: LIGHT_FOR_DARK[themeId] || DEFAULT_LIGHT }
+      }
+      return { darkThemeId: DEFAULT_DARK, lightThemeId: DEFAULT_LIGHT }
+    }
+
     function readCache() {
       try {
         if (typeof localStorage === 'undefined') return undefined
         const raw = localStorage.getItem(CACHE_KEY)
         if (!raw) return undefined
         const parsed = JSON.parse(raw)
-        if (!parsed || typeof parsed !== 'object' || !('themeId' in parsed)) return undefined
-        if (parsed.themeId === null) return null
-        return typeof parsed.themeId === 'string' && THEME_MAP.has(parsed.themeId) ? parsed.themeId : undefined
+        if (!parsed || typeof parsed !== 'object') return undefined
+        if (!('themeId' in parsed) && !('mode' in parsed) && !('darkThemeId' in parsed)) return undefined
+        return normalizePreference(parsed)
       } catch (error) {
         return undefined
       }
     }
 
-    function writeCache(themeId) {
+    function writeCache(preference) {
       try {
         if (typeof localStorage === 'undefined') return
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ themeId: themeId, savedAt: Date.now() }))
+        const payload = preference ? {
+          mode: preference.mode,
+          themeId: preference.themeId,
+          darkThemeId: preference.darkThemeId,
+          lightThemeId: preference.lightThemeId,
+          savedAt: Date.now()
+        } : { themeId: null, savedAt: Date.now() }
+        localStorage.setItem(CACHE_KEY, JSON.stringify(payload))
       } catch (error) {}
     }
 
-    async function requestPreference(themeId) {
+    async function requestPreference(preference) {
       const response = await fetch(endpoint('api/preference'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ themeId: themeId })
+        body: JSON.stringify(preference || { themeId: null })
       })
       if (!response.ok) {
         let message = 'HTTP ' + response.status
@@ -382,7 +529,7 @@ window.__ModuleLoader__.load({
         try {
           disposers.push(theme.register({
             id: definition.id,
-            colorScheme: 'dark',
+            colorScheme: definition.scheme === 'light' ? 'light' : 'dark',
             tokens: buildTokens(definition)
           }))
         } catch (error) {
@@ -451,6 +598,55 @@ window.__ModuleLoader__.load({
         backgroundPosition: 'right 10px center',
         backgroundSize: '12px 12px'
       },
+      pairSelect: {
+        minWidth: '150px',
+        maxWidth: '170px'
+      },
+      selectDisabled: {
+        opacity: 0.5,
+        cursor: 'default'
+      },
+      switchTrack: function (on) {
+        return {
+          position: 'relative',
+          width: '36px',
+          height: '20px',
+          padding: '0',
+          border: 'none',
+          borderRadius: '999px',
+          background: on ? 'var(--dsw-alias-button-primary-fill, #4D6BFE)' : 'var(--dsw-alias-bg-module-platform, #353638)',
+          cursor: 'pointer',
+          flex: '0 0 auto',
+          transition: 'background 0.15s'
+        }
+      },
+      switchThumb: function (on) {
+        return {
+          position: 'absolute',
+          top: '2px',
+          left: on ? '18px' : '2px',
+          width: '16px',
+          height: '16px',
+          borderRadius: '50%',
+          background: on ? 'var(--dsw-alias-label-primary-foreground, #FFFFFF)' : 'var(--dsw-alias-label-caption, #81858C)',
+          transition: 'left 0.15s'
+        }
+      },
+      switchLabel: {
+        fontSize: '14px',
+        lineHeight: '22px',
+        color: 'var(--dsw-alias-label-primary, #F9FAFB)'
+      },
+      pairLabel: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px'
+      },
+      pairLabelText: {
+        fontSize: '12px',
+        lineHeight: '18px',
+        color: 'var(--dsw-alias-label-caption, #81858C)'
+      },
       retry: {
         padding: '0',
         border: 'none',
@@ -485,6 +681,7 @@ window.__ModuleLoader__.load({
       const originalSetTheme = theme.setTheme
       let canWrap = false
       let lastIntent = null
+      let saveSequence = 0
       try {
         theme.setTheme = function (id) {
           lastIntent = id
@@ -504,11 +701,28 @@ window.__ModuleLoader__.load({
         }
       }
 
+      function adoptPreference(preference) {
+        store.mode = preference ? preference.mode : 'manual'
+        store.themeId = preference ? preference.themeId : null
+        store.darkThemeId = preference ? preference.darkThemeId : DEFAULT_DARK
+        store.lightThemeId = preference ? preference.lightThemeId : DEFAULT_LIGHT
+        store.saved = preference
+        store.status = null
+        const target = resolvePreferenceTheme(preference, currentScheme())
+        store.desired = target
+        if (target) applyTheme(target)
+        return target
+      }
+
       // 用户主动选回浅色 / 深色 / 跟随系统时，撤掉第三方主题并清空持久化偏好。
       function settleBuiltin() {
         if (!store.desired) return
+        saveSequence += 1
+        store.mode = 'manual'
+        store.themeId = null
         store.desired = null
         store.saved = null
+        store.status = null
         writeCache(null)
         emit()
         requestPreference(null).catch(function (error) {
@@ -531,8 +745,18 @@ window.__ModuleLoader__.load({
           settleBuiltin()
           return
         }
-        // 设置作用域同步（如改字号）会把偏好重置成持久化的浅色 / 深色 / 跟随系统，这里重施用户选中的主题。
+        // 设置作用域同步（如改字号）会把偏好重置成持久化的浅色 / 深色 / 跟随系统，这里重施当前主题。
         if (!canWrap) return
+        if (store.mode === 'system') {
+          const target = resolvePreferenceTheme(currentPreference(), currentScheme())
+          if (target && target !== store.desired) {
+            store.desired = target
+            applyTheme(target)
+          } else {
+            applyTheme(store.desired)
+          }
+          return
+        }
         applyTheme(store.desired)
       }
 
@@ -543,12 +767,37 @@ window.__ModuleLoader__.load({
         offChange = null
       }
 
-      const cached = readCache()
-      if (typeof cached === 'string') {
-        store.desired = cached
-        store.saved = cached
-        applyTheme(cached)
+      function onSystemSchemeChange() {
+        if (store.mode !== 'system') return
+        const target = resolvePreferenceTheme(currentPreference(), currentScheme())
+        if (!target || target === store.desired) return
+        store.desired = target
+        applyTheme(target)
+        emit()
       }
+
+      let offMedia = null
+      try {
+        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+          const media = window.matchMedia('(prefers-color-scheme: dark)')
+          if (media && typeof media.addEventListener === 'function') {
+            media.addEventListener('change', onSystemSchemeChange)
+            offMedia = function () {
+              try { media.removeEventListener('change', onSystemSchemeChange) } catch (error) {}
+            }
+          } else if (media && typeof media.addListener === 'function') {
+            media.addListener(onSystemSchemeChange)
+            offMedia = function () {
+              try { media.removeListener(onSystemSchemeChange) } catch (error) {}
+            }
+          }
+        }
+      } catch (error) {
+        offMedia = null
+      }
+
+      const cached = readCache()
+      if (cached) adoptPreference(cached)
 
       void (async function hydrate() {
         try {
@@ -558,25 +807,25 @@ window.__ModuleLoader__.load({
           })
           if (!response.ok) return
           const payload = await response.json()
-          const hostId = payload && typeof payload.themeId === 'string' && THEME_MAP.has(payload.themeId) ? payload.themeId : null
+          const hostPreference = normalizePreference(
+            payload && payload.preference !== undefined ? payload.preference : payload
+          )
           store.hydrated = true
           if (store.interacted) {
             emit()
             return
           }
-          if (hostId) {
-            store.saved = hostId
-            if (store.desired !== hostId) {
-              store.desired = hostId
-              applyTheme(hostId)
-            }
-            writeCache(hostId)
+          if (hostPreference) {
+            adoptPreference(hostPreference)
+            writeCache(hostPreference)
             emit()
             return
           }
           store.saved = null
-          if (typeof cached === 'string') {
-            // 宿主没有已保存主题时，以宿主为准退回启动时的内置偏好。
+          if (cached) {
+            // 宿主没有已保存偏好时，以宿主为准退回启动时的内置偏好。
+            store.mode = 'manual'
+            store.themeId = null
             store.desired = null
             writeCache(null)
             applyTheme(baseline)
@@ -589,97 +838,210 @@ window.__ModuleLoader__.load({
         }
       })()
 
-      let saveSequence = 0
+      function persistPreference() {
+        const preference = currentPreference()
+        const seq = ++saveSequence
+        store.status = 'saving'
+        emit()
+        requestPreference(preference).then(function () {
+          if (seq !== saveSequence) return
+          store.saved = preference
+          writeCache(preference)
+          store.status = null
+          emit()
+        }).catch(function (error) {
+          if (seq !== saveSequence) return
+          console.warn('[vscode-themes] 保存主题偏好失败', error)
+          store.status = 'error'
+          emit()
+        })
+      }
+
+      function setMode(nextMode) {
+        store.interacted = true
+        if (nextMode === 'system') {
+          const pair = pairForTheme(store.themeId || store.desired)
+          store.mode = 'system'
+          store.themeId = null
+          store.darkThemeId = pair.darkThemeId
+          store.lightThemeId = pair.lightThemeId
+          store.desired = resolvePreferenceTheme(currentPreference(), currentScheme())
+        } else {
+          const currentId = store.desired || store.darkThemeId
+          store.mode = 'manual'
+          store.themeId = currentId
+          store.desired = currentId
+        }
+        if (store.desired) applyTheme(store.desired)
+        emit()
+        persistPreference()
+      }
+
+      function selectTheme(id) {
+        if (!id || !THEME_MAP.has(id)) return
+        store.interacted = true
+        store.mode = 'manual'
+        store.themeId = id
+        store.desired = id
+        applyTheme(id)
+        emit()
+        persistPreference()
+      }
+
+      function selectPair(kind, id) {
+        if (kind === 'dark') {
+          if (!DARK_SET.has(id)) return
+          store.darkThemeId = id
+        } else {
+          if (!LIGHT_SET.has(id)) return
+          store.lightThemeId = id
+        }
+        store.interacted = true
+        if (store.mode === 'system') {
+          const target = resolvePreferenceTheme(currentPreference(), currentScheme())
+          if (target && target !== store.desired) {
+            store.desired = target
+            applyTheme(target)
+          }
+        }
+        emit()
+        persistPreference()
+      }
 
       function ThemeRow() {
         const [state, setState] = useState(snapshot())
-        const [status, setStatus] = useState(null)
-
         useEffect(function () {
           return subscribe(function () { setState(snapshot()) })
         }, [])
 
-        const desired = state.desired
-        const saved = state.saved
-        const saving = status === 'saving'
+        const system = state.mode === 'system'
+        const status = state.status
         let statusText = ''
-        if (saving) statusText = '保存中…'
+        if (status === 'saving') statusText = '保存中…'
         else if (status === 'error') statusText = '保存失败'
-        else if (!desired) statusText = ''
-        else if (saved === desired) statusText = '已保存'
-        else statusText = '未保存'
+        else if (state.desired && state.saved && samePreference(state.saved, preferenceOfState(state))) statusText = '已保存'
+        else if (state.desired) statusText = '未保存'
+
+        function toggleMode() {
+          setMode(system ? 'manual' : 'system')
+        }
 
         function onChange(event) {
-          const id = event && event.target ? event.target.value : ''
-          if (!id || !THEME_MAP.has(id)) return
-          store.interacted = true
-          store.desired = id
-          applyTheme(id)
-          emit()
-          persist(id)
+          selectTheme(event && event.target ? event.target.value : '')
         }
 
-        function persist(target) {
-          if (!target) return
-          const seq = ++saveSequence
-          setStatus('saving')
-          requestPreference(target).then(function () {
-            if (seq !== saveSequence) return
-            store.saved = target
-            writeCache(target)
-            setStatus(null)
-            emit()
-          }).catch(function (error) {
-            if (seq !== saveSequence) return
-            console.warn('[vscode-themes] 保存主题偏好失败', error)
-            setStatus('error')
-          })
-        }
         return h('div', { style: styles.row },
           h('div', { style: styles.text },
             h('div', { style: styles.title }, '配色')
           ),
           h('div', { style: styles.controls },
-            h('select', {
-              value: desired || '',
+            h('button', {
+              type: 'button',
+              role: 'switch',
+              'aria-checked': system,
+              'aria-label': '跟随系统主题',
+              title: system ? '关闭跟随系统' : '开启跟随系统，按系统深浅色切换',
+              onClick: toggleMode,
+              style: styles.switchTrack(system)
+            }, h('span', { style: styles.switchThumb(system) })),
+            h('span', { style: styles.switchLabel }, '跟随系统'),
+            system ? null : h('select', {
+              value: state.themeId || '',
               onChange: onChange,
               style: styles.select,
               title: '选择主题',
               'aria-label': '配色'
             },
               h('option', { value: '', disabled: true }, '选择主题…'),
-              THEMES.map(function (item) {
+              h('optgroup', { label: '深色' }, DARK_THEMES.map(function (item) {
                 return h('option', { key: item.id, value: item.id }, item.name)
-              })
+              })),
+              h('optgroup', { label: '浅色' }, LIGHT_THEMES.map(function (item) {
+                return h('option', { key: item.id, value: item.id }, item.name)
+              }))
             ),
             statusText ? h('span', { style: status === 'error' ? Object.assign({}, styles.status, styles.statusError) : styles.status }, statusText) : null,
             status === 'error' ? h('button', {
               type: 'button',
-              onClick: function () { persist(desired) },
+              onClick: persistPreference,
               style: styles.retry
             }, '重试') : null
           )
         )
       }
 
-      if (slots && typeof slots.register === 'function') {
-        const registerRow = function () {
-          return slots.register({ name: SETTINGS_SLOT, id: ROW_ID, order: ROW_ORDER }, ThemeRow)
+      function SystemRow() {
+        const [state, setState] = useState(snapshot())
+        useEffect(function () {
+          return subscribe(function () { setState(snapshot()) })
+        }, [])
+
+        const disabled = state.mode !== 'system'
+        function pairSelect(kind, value, items) {
+          const label = kind === 'dark' ? '深色' : '浅色'
+          return h('label', { style: styles.pairLabel },
+            h('span', { style: styles.pairLabelText }, label),
+            h('select', {
+              value: value,
+              disabled: disabled,
+              onChange: function (event) {
+                selectPair(kind, event && event.target ? event.target.value : '')
+              },
+              style: Object.assign({}, styles.select, styles.pairSelect, disabled ? styles.selectDisabled : null),
+              title: kind === 'dark' ? '跟随系统时使用的深色主题' : '跟随系统时使用的浅色主题',
+              'aria-label': kind === 'dark' ? '系统深色主题' : '系统浅色主题'
+            }, items.map(function (item) {
+              return h('option', { key: item.id, value: item.id }, item.name)
+            }))
+          )
         }
-        let offRow = null
+
+        return h('div', { style: styles.row },
+          h('div', { style: styles.text },
+            h('div', { style: styles.title }, '跟随系统主题')
+          ),
+          h('div', { style: styles.controls },
+            pairSelect('dark', state.darkThemeId, DARK_THEMES),
+            pairSelect('light', state.lightThemeId, LIGHT_THEMES)
+          )
+        )
+      }
+
+      const rowDisposers = []
+      const registerRow = function (id, order, component) {
         try {
-          offRow = typeof slots.inject === 'function' ? slots.inject(SETTINGS_SLOT, registerRow) : registerRow()
+          const off = slots.register({ name: SETTINGS_SLOT, id: id, order: order }, component)
+          if (typeof off === 'function') rowDisposers.push(off)
+        } catch (error) {
+          console.warn('[vscode-themes] 设置行注册失败：' + id, error)
+        }
+      }
+      const registerRows = function () {
+        registerRow(ROW_ID, ROW_ORDER, ThemeRow)
+        registerRow(ROW_ID + '-system', ROW_ORDER + 1, SystemRow)
+      }
+      let offRows = null
+      if (slots && typeof slots.register === 'function') {
+        try {
+          if (typeof slots.inject === 'function') {
+            offRows = slots.inject(SETTINGS_SLOT, registerRows)
+          } else {
+            registerRows()
+          }
         } catch (error) {
           console.warn('[vscode-themes] 设置行注册失败', error)
         }
         if (typeof ctx.effect === 'function') {
           ctx.effect(function () {
             return function () {
-              if (typeof offRow === 'function') {
-                try { offRow() } catch (error) {}
+              if (typeof offRows === 'function') {
+                try { offRows() } catch (error) {}
+              }
+              for (const off of rowDisposers) {
+                try { off() } catch (error) {}
               }
             }
-          }, 'vscode-themes: settings row')
+          }, 'vscode-themes: settings rows')
         }
       }
 
@@ -694,6 +1056,9 @@ window.__ModuleLoader__.load({
             } else if (offChange && typeof offChange.dispose === 'function') {
               try { offChange.dispose() } catch (error) {}
             }
+            if (typeof offMedia === 'function') {
+              try { offMedia() } catch (error) {}
+            }
             disposeThemes()
           }
         }, 'vscode-themes: theme guard')
@@ -704,12 +1069,26 @@ window.__ModuleLoader__.load({
     exports.inject = ['theme', 'slots']
     exports.__internals = {
       THEMES: THEMES,
+      DARK_THEMES: DARK_THEMES,
+      LIGHT_THEMES: LIGHT_THEMES,
+      THEME_MAP: THEME_MAP,
+      LIGHT_FOR_DARK: LIGHT_FOR_DARK,
+      DARK_FOR_LIGHT: DARK_FOR_LIGHT,
+      DEFAULT_DARK: DEFAULT_DARK,
+      DEFAULT_LIGHT: DEFAULT_LIGHT,
       buildTokens: buildTokens,
       parseHex: parseHex,
       mix: mix,
       luminance: luminance,
       contrast: contrast,
-      endpoint: endpoint
+      endpoint: endpoint,
+      normalizePreference: normalizePreference,
+      makePreference: makePreference,
+      samePreference: samePreference,
+      currentPreference: currentPreference,
+      preferenceOfState: preferenceOfState,
+      resolvePreferenceTheme: resolvePreferenceTheme,
+      pairForTheme: pairForTheme
     }
     return exports
   }
