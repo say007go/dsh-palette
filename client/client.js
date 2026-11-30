@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const CACHE_KEY = 'dsh.palette.preference'
     const LEGACY_CACHE_KEY = 'dsh.vscode-themes.preference'
 
-    // VS Code 市场精选的低饱和主题：23 款深色 + 16 款浅色。
+    // VS Code 市场精选主题：31 款深色 + 24 款浅色，覆盖经典、暖色、冷色、极简、高对比与复古风格。
     const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
@@ -49,7 +49,15 @@ window.__ModuleLoader__.load({
       { id: 'tokyo-night-moon', name: 'Tokyo Night Moon', bg: '#222436', bg1: '#1E2030', bg2: '#2F334D', fg: '#C8D3F5', muted: '#828BB8', accent: '#82AAFF', red: '#FF757F', green: '#C3E88D', yellow: '#FFC777', purple: '#C099FF' },
       { id: 'tokyo-night-night', name: 'Tokyo Night Night', bg: '#1A1B26', bg1: '#16161E', bg2: '#292E42', fg: '#C0CAF5', muted: '#565F89', accent: '#7AA2F7', red: '#F7768E', green: '#9ECE6A', yellow: '#E0AF68', purple: '#BB9AF7' },
       { id: 'tokyo-night-storm', name: 'Tokyo Night Storm', bg: '#24283B', bg1: '#1F2335', bg2: '#292E42', fg: '#C0CAF5', muted: '#565F89', accent: '#7AA2F7', red: '#F7768E', green: '#9ECE6A', yellow: '#E0AF68', purple: '#BB9AF7' },
-      { id: 'vitesse-dark', name: 'Vitesse Dark', bg: '#121212', bg1: '#1E1E1E', bg2: '#2A2A2A', fg: '#DBD7CA', muted: '#758575', accent: '#4D9375', red: '#CB7676', green: '#4D9375', yellow: '#E6CC77', purple: '#B8A965' }
+      { id: 'vitesse-dark', name: 'Vitesse Dark', bg: '#121212', bg1: '#1E1E1E', bg2: '#2A2A2A', fg: '#DBD7CA', muted: '#758575', accent: '#4D9375', red: '#CB7676', green: '#4D9375', yellow: '#E6CC77', purple: '#B8A965' },
+      { id: 'andromeda', name: 'Andromeda', bg: '#23262E', bg1: '#1E2227', bg2: '#2E323C', fg: '#D5CED9', muted: '#9A9FB0', accent: '#C74DED', red: '#F92672', green: '#96E072', yellow: '#FFE66D', purple: '#C74DED' },
+      { id: 'aura', name: 'Aura', bg: '#15141B', bg1: '#110F18', bg2: '#2D2A3E', fg: '#EDECEE', muted: '#8F8F9D', accent: '#A277FF', red: '#FF6767', green: '#61FFCA', yellow: '#FFCA85', purple: '#A277FF' },
+      { id: 'cobalt2', name: 'Cobalt2', bg: '#193549', bg1: '#122738', bg2: '#1F4662', fg: '#FFFFFF', muted: '#A7B7C7', accent: '#FFC600', red: '#FF628C', green: '#3AD900', yellow: '#FFC600', purple: '#9EFFFF' },
+      { id: 'darcula', name: 'Darcula', bg: '#2B2B2B', bg1: '#3C3F41', bg2: '#313335', fg: '#A9B7C6', muted: '#9A9A9A', accent: '#CC7832', red: '#FF6B68', green: '#7A9B6A', yellow: '#BBB529', purple: '#9876AA' },
+      { id: 'monokai', name: 'Monokai', bg: '#272822', bg1: '#1E1F1C', bg2: '#3E3D32', fg: '#F8F8F2', muted: '#A6A28C', accent: '#A6E22E', red: '#F92672', green: '#A6E22E', yellow: '#E6DB74', purple: '#AE81FF' },
+      { id: 'poimandres', name: 'Poimandres', bg: '#1B1E28', bg1: '#151821', bg2: '#252A3A', fg: '#A6ACCD', muted: '#8A90B0', accent: '#5DE4C7', red: '#D0679D', green: '#5DE4C7', yellow: '#FFFAC2', purple: '#ADD7FF' },
+      { id: 'shades-of-purple', name: 'Shades of Purple', bg: '#2D2B55', bg1: '#1E1E3F', bg2: '#3A3775', fg: '#FFFFFF', muted: '#A599E9', accent: '#FAD000', red: '#FF628C', green: '#3AD900', yellow: '#FAD000', purple: '#9EFFFF' },
+      { id: 'synthwave-84', name: "SynthWave '84", bg: '#262335', bg1: '#1E1C2A', bg2: '#34294F', fg: '#FFFFFF', muted: '#848BBD', accent: '#F92AAD', red: '#FE4450', green: '#72F1B8', yellow: '#FEDE5D', purple: '#B6B1FF' }
     ]
 
     for (const theme of DARK_THEMES) theme.scheme = 'dark'
@@ -70,7 +78,15 @@ window.__ModuleLoader__.load({
       { id: 'rose-pine-dawn', name: 'Rosé Pine Dawn', bg: '#FAF4ED', bg1: '#F2E9E1', bg2: '#E9DDD3', fg: '#575279', muted: '#9893A5', accent: '#D7827E', red: '#B4637A', green: '#56949F', yellow: '#EA9D34', purple: '#907AA9' },
       { id: 'solarized-light', name: 'Solarized Light', bg: '#FDF6E3', bg1: '#EEE8D5', bg2: '#E4DDC8', fg: '#586E75', muted: '#93A1A1', accent: '#268BD2', red: '#DC322F', green: '#859900', yellow: '#B58900', purple: '#6C71C4' },
       { id: 'tokyo-night-day', name: 'Tokyo Night Day', bg: '#E1E2E7', bg1: '#D9DAE0', bg2: '#C4C8DA', fg: '#3760BF', muted: '#8990B3', accent: '#2E7DE9', red: '#F52A65', green: '#587539', yellow: '#8C6C3E', purple: '#9854F1' },
-      { id: 'vitesse-light', name: 'Vitesse Light', bg: '#FFFFFF', bg1: '#F5F5F5', bg2: '#EAEAEA', fg: '#393A34', muted: '#A0A0A0', accent: '#1E754F', red: '#AB5959', green: '#1E754F', yellow: '#BDA437', purple: '#A13865' }
+      { id: 'vitesse-light', name: 'Vitesse Light', bg: '#FFFFFF', bg1: '#F5F5F5', bg2: '#EAEAEA', fg: '#393A34', muted: '#A0A0A0', accent: '#1E754F', red: '#AB5959', green: '#1E754F', yellow: '#BDA437', purple: '#A13865' },
+      { id: 'bluloco-light', name: 'Bluloco Light', bg: '#F9F9F9', bg1: '#F0F0F0', bg2: '#E5E5E5', fg: '#383A42', muted: '#6E6E6E', accent: '#0099E1', red: '#D52753', green: '#23974A', yellow: '#C5A332', purple: '#7A3E9D' },
+      { id: 'fleet-light', name: 'Fleet Light', bg: '#FFFFFF', bg1: '#F7F7F7', bg2: '#EDEDED', fg: '#1F1F1F', muted: '#6B6B6B', accent: '#0070F3', red: '#D32F2F', green: '#2E7D32', yellow: '#A15C00', purple: '#7B1FA2' },
+      { id: 'min-light', name: 'Min Light', bg: '#FFFFFF', bg1: '#F5F5F5', bg2: '#EAEAEA', fg: '#1F1F1F', muted: '#767676', accent: '#2F6FEB', red: '#D73A49', green: '#22863A', yellow: '#B08800', purple: '#6F42C1' },
+      { id: 'papercolor-light', name: 'PaperColor Light', bg: '#EEEEEE', bg1: '#E4E4E4', bg2: '#D0D0D0', fg: '#444444', muted: '#6F6F6F', accent: '#0087AF', red: '#AF0000', green: '#008700', yellow: '#D75F00', purple: '#5F00AF' },
+      { id: 'quiet-light', name: 'Quiet Light', bg: '#F5F5F5', bg1: '#EFEFEF', bg2: '#E5E5E5', fg: '#333333', muted: '#6B6B6B', accent: '#4B83CD', red: '#C41A16', green: '#007400', yellow: '#826B00', purple: '#7A3E9D' },
+      { id: 'snazzy-light', name: 'Snazzy Light', bg: '#FAFAFA', bg1: '#F0F0F0', bg2: '#E5E5E5', fg: '#2E2E2E', muted: '#6E6E6E', accent: '#00A3FF', red: '#D92B2B', green: '#008A3A', yellow: '#A66A00', purple: '#7A1FA2' },
+      { id: 'visual-studio-light', name: 'Visual Studio Light', bg: '#FFFFFF', bg1: '#F5F5F5', bg2: '#EEEEEE', fg: '#1E1E1E', muted: '#6A6A6A', accent: '#007ACC', red: '#C72E0F', green: '#107C10', yellow: '#9A6700', purple: '#6F2DA8' },
+      { id: 'xcode-light', name: 'Xcode Light', bg: '#FFFFFF', bg1: '#F5F5F5', bg2: '#EAEAEA', fg: '#000000', muted: '#6E6E6E', accent: '#007AFF', red: '#C41A16', green: '#007400', yellow: '#826B00', purple: '#7A3E9D' }
     ]
 
     for (const theme of LIGHT_THEMES) theme.scheme = 'light'
@@ -106,7 +122,15 @@ window.__ModuleLoader__.load({
       'tokyo-night-moon': 'tokyo-night-day',
       'tokyo-night-night': 'tokyo-night-day',
       'tokyo-night-storm': 'tokyo-night-day',
-      'vitesse-dark': 'vitesse-light'
+      'vitesse-dark': 'vitesse-light',
+      andromeda: 'bluloco-light',
+      aura: 'visual-studio-light',
+      cobalt2: 'quiet-light',
+      darcula: 'fleet-light',
+      monokai: 'papercolor-light',
+      poimandres: 'min-light',
+      'shades-of-purple': 'xcode-light',
+      'synthwave-84': 'snazzy-light'
     }
 
     const DARK_FOR_LIGHT = {
@@ -125,7 +149,15 @@ window.__ModuleLoader__.load({
       'rose-pine-dawn': 'rose-pine-moon',
       'solarized-light': 'solarized-dark',
       'tokyo-night-day': 'tokyo-night-storm',
-      'vitesse-light': 'vitesse-dark'
+      'vitesse-light': 'vitesse-dark',
+      'bluloco-light': 'andromeda',
+      'fleet-light': 'darcula',
+      'min-light': 'poimandres',
+      'papercolor-light': 'monokai',
+      'quiet-light': 'cobalt2',
+      'snazzy-light': 'synthwave-84',
+      'visual-studio-light': 'aura',
+      'xcode-light': 'shades-of-purple'
     }
 
     function parseHex(value) {
