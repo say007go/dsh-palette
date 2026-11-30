@@ -1,4 +1,4 @@
-# dsh-vscode-themes bundle patch
+# dsh-palette bundle patch
 - insert:
-    - id: vscode-themes
-      name: 'dsh-vscode-themes'
+    - id: dsh-palette
+      name: 'dsh-palette'

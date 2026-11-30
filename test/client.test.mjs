@@ -64,7 +64,7 @@ function flush() {
 }
 
 test('module id matches the package id', function () {
-  assert.equal(definition.id, 'dsh-vscode-themes')
+  assert.equal(definition.id, 'dsh-palette')
   assert.equal(typeof client.apply, 'function')
   assert.deepEqual(client.inject, ['theme', 'slots'])
 })
@@ -254,13 +254,13 @@ test('hex helpers, endpoints, and null preferences behave', function () {
   assert.deepEqual(internals.parseHex('#ABC'), { r: 170, g: 187, b: 204 })
   assert.equal(internals.mix('#000000', '#FFFFFF', 0.5), '#808080')
   assert.equal(internals.luminance('#FFFFFF'), 1)
-  assert.equal(internals.endpoint('api/preference'), '/vscode-themes/api/preference')
+  assert.equal(internals.endpoint('api/preference'), '/dsh-palette/api/preference')
   assert.equal(internals.normalizePreference({ darkThemeId: null, lightThemeId: null }), null)
   const original = globalThis.document
   globalThis.document = { baseURI: 'http://127.0.0.1:3000/app/index.html' }
   try {
-    assert.equal(internals.endpoint('api/preference'), '/vscode-themes/api/preference')
-    assert.equal(internals.endpoint('/api/health'), '/vscode-themes/api/health')
+    assert.equal(internals.endpoint('api/preference'), '/dsh-palette/api/preference')
+    assert.equal(internals.endpoint('/api/health'), '/dsh-palette/api/health')
   } finally {
     if (original === undefined) delete globalThis.document
     else globalThis.document = original
@@ -353,11 +353,11 @@ test('one paired row applies overrides and saves immediately', async function ()
     })
 
     assert.equal(rows.size, 1)
-    assert.equal(typeof rows.get('vscode-themes'), 'function')
+    assert.equal(typeof rows.get('dsh-palette'), 'function')
     await flush()
 
     assert.equal(overrides.length, 2)
-    assert.equal(overrides[0].source, 'vscode-themes')
+    assert.equal(overrides[0].source, 'dsh-palette')
     const defaultDark = client.__internals.buildTokens(client.__internals.THEME_MAP.get(client.__internals.DEFAULT_DARK))
     assert.equal(overrides[0].tokens['--dsw-alias-bg-base'].dark, defaultDark['--dsw-alias-bg-base'])
     const hostDark = client.__internals.buildTokens(client.__internals.THEME_MAP.get('solarized-dark'))
@@ -366,7 +366,7 @@ test('one paired row applies overrides and saves immediately', async function ()
     assert.equal(overrides[1].tokens['--dsw-alias-bg-base'].light, hostLight['--dsw-alias-bg-base'])
 
     menuCalls.length = 0
-    let tree = renderTree(rows.get('vscode-themes')())
+    let tree = renderTree(rows.get('dsh-palette')())
     assert.equal(tree.type, 'div')
     assert.ok(textOf(tree).indexOf('配色') >= 0)
     let controls = tree.children[1]
@@ -396,7 +396,7 @@ test('one paired row applies overrides and saves immediately', async function ()
     assert.equal(posts.length, 1)
     assert.deepEqual(JSON.parse(posts[0].body), { darkThemeId: 'nord', lightThemeId: 'solarized-light' })
     menuCalls.length = 0
-    tree = renderTree(rows.get('vscode-themes')())
+    tree = renderTree(rows.get('dsh-palette')())
     controls = tree.children[1]
     assert.ok(textOf(controls.children[0].children[1]).indexOf('Nord') >= 0)
     assert.match(textOf(tree), /已保存/)
@@ -407,7 +407,7 @@ test('one paired row applies overrides and saves immediately', async function ()
     posts = calls.filter(function (call) { return call.method === 'POST' })
     assert.equal(posts.length, 2)
     assert.deepEqual(JSON.parse(posts[1].body), { darkThemeId: 'nord', lightThemeId: 'nord-light' })
-    tree = renderTree(rows.get('vscode-themes')())
+    tree = renderTree(rows.get('dsh-palette')())
     assert.match(textOf(tree), /已保存/)
 
     for (const effect of effects) {
@@ -464,7 +464,7 @@ test('serializes an in-flight save before sending the newer selection', async fu
     await flush()
 
     menuCalls.length = 0
-    const tree = renderTree(rows.get('vscode-themes')())
+    const tree = renderTree(rows.get('dsh-palette')())
     const darkButton = tree.children[1].children[0].children[1]
     assert.equal(darkButton.type, 'button')
     assert.equal(darkButton.props['aria-haspopup'], 'menu')
@@ -476,11 +476,11 @@ test('serializes an in-flight save before sending the newer selection', async fu
     assert.deepEqual(posts[0].body, { darkThemeId: 'nord', lightThemeId: defaultLight })
 
     menuCalls.length = 0
-    renderTree(rows.get('vscode-themes')())
+    renderTree(rows.get('dsh-palette')())
     menuCalls[0].onSelect('ayu-dark')
     await flush()
     assert.equal(posts.length, 1, 'the newer save must wait for the in-flight request')
-    assert.match(textOf(rows.get('vscode-themes')()), /保存中/)
+    assert.match(textOf(rows.get('dsh-palette')()), /保存中/)
 
     posts[0].resolve()
     await flush()
@@ -489,7 +489,7 @@ test('serializes an in-flight save before sending the newer selection', async fu
 
     posts[1].resolve()
     await flush()
-    assert.match(textOf(rows.get('vscode-themes')()), /已保存/)
+    assert.match(textOf(rows.get('dsh-palette')()), /已保存/)
 
     for (const effect of effects) {
       const dispose = effect()

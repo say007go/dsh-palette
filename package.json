@@ -1,7 +1,7 @@
 {
-  "name": "dsh-vscode-themes",
-  "version": "0.3.0",
-  "description": "DSH 配色插件：39 款 VS Code 精选低饱和主题（23 深色 + 16 浅色），深/浅双主题随外观自动采用，选中即时生效并自动保存。",
+  "name": "dsh-palette",
+  "version": "0.4.0",
+  "description": "DSH 配色插件：39 款精选低饱和主题（23 深色 + 16 浅色），深/浅双主题随外观自动采用，选中即时生效并自动保存。",
   "type": "module",
   "main": "./lib/index.js",
   "icon": "./icon.svg",
@@ -22,7 +22,8 @@
   "keywords": [
     "dsh",
     "theme",
-    "vscode",
+    "palette",
+    "color-theme",
     "dark",
     "light"
   ],

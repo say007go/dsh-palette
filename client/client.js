@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-vscode-themes',
+  id: 'dsh-palette',
   factory: (require) => {
     var exports = {}
     const React = require('react')
@@ -20,9 +20,10 @@ window.__ModuleLoader__.load({
     }
 
     const SETTINGS_SLOT = 'settings.general.item'
-    const ROW_ID = 'vscode-themes'
+    const ROW_ID = 'dsh-palette'
     const ROW_ORDER = 12
-    const CACHE_KEY = 'dsh.vscode-themes.preference'
+    const CACHE_KEY = 'dsh.palette.preference'
+    const LEGACY_CACHE_KEY = 'dsh.vscode-themes.preference'
 
     // VS Code 市场精选的低饱和主题：23 款深色 + 16 款浅色。
     const DARK_THEMES = [
@@ -468,7 +469,7 @@ window.__ModuleLoader__.load({
     }
 
     function endpoint(path) {
-      const relative = '/vscode-themes/' + trimLeadingSlashes(path)
+      const relative = '/dsh-palette/' + trimLeadingSlashes(path)
       if (typeof document === 'undefined') return relative
       const url = new URL(relative, document.baseURI)
       return url.pathname + url.search
@@ -544,12 +545,22 @@ window.__ModuleLoader__.load({
     function readCache() {
       try {
         if (typeof localStorage === 'undefined') return undefined
-        const raw = localStorage.getItem(CACHE_KEY)
-        if (!raw) return undefined
-        const parsed = JSON.parse(raw)
-        if (!parsed || typeof parsed !== 'object') return undefined
-        if (!('darkThemeId' in parsed) && !('lightThemeId' in parsed) && !('themeId' in parsed) && !('mode' in parsed)) return undefined
-        return normalizePreference(parsed)
+        const keys = [CACHE_KEY, LEGACY_CACHE_KEY]
+        for (const key of keys) {
+          const raw = localStorage.getItem(key)
+          if (!raw) continue
+          const parsed = JSON.parse(raw)
+          if (!parsed || typeof parsed !== 'object') continue
+          if (!('darkThemeId' in parsed) && !('lightThemeId' in parsed) && !('themeId' in parsed) && !('mode' in parsed)) continue
+          if (key === LEGACY_CACHE_KEY) {
+            try {
+              localStorage.setItem(CACHE_KEY, raw)
+              localStorage.removeItem(LEGACY_CACHE_KEY)
+            } catch (migrationError) {}
+          }
+          return normalizePreference(parsed)
+        }
+        return undefined
       } catch (error) {
         return undefined
       }
@@ -560,6 +571,7 @@ window.__ModuleLoader__.load({
         if (typeof localStorage === 'undefined') return
         if (!preference) {
           localStorage.removeItem(CACHE_KEY)
+          localStorage.removeItem(LEGACY_CACHE_KEY)
           return
         }
         localStorage.setItem(CACHE_KEY, JSON.stringify({
@@ -567,6 +579,7 @@ window.__ModuleLoader__.load({
           lightThemeId: preference.lightThemeId,
           savedAt: Date.now()
         }))
+        localStorage.removeItem(LEGACY_CACHE_KEY)
       } catch (error) {}
     }
 
@@ -718,7 +731,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    const OVERRIDE_SOURCE = 'vscode-themes'
+    const OVERRIDE_SOURCE = 'dsh-palette'
 
     function ThemePicker(props) {
       const [open, setOpen] = useState(false)
@@ -791,7 +804,7 @@ window.__ModuleLoader__.load({
       if (!theme) return
       const slots = ctx.slots || getService('slots')
       const canOverride = typeof theme.overrideTokens === 'function'
-      if (!canOverride) console.warn('[vscode-themes] 当前主题服务不支持 token 覆盖')
+      if (!canOverride) console.warn('[dsh-palette] 当前主题服务不支持 token 覆盖')
       let overrideDispose = null
       let saveSequence = 0
       let saveQueue = Promise.resolve()
@@ -803,7 +816,7 @@ window.__ModuleLoader__.load({
           overrideDispose = theme.overrideTokens(OVERRIDE_SOURCE, buildOverrides(store.darkThemeId, store.lightThemeId))
           return true
         } catch (error) {
-          console.warn('[vscode-themes] 应用主题失败', error)
+          console.warn('[dsh-palette] 应用主题失败', error)
           return false
         }
       }
@@ -873,7 +886,7 @@ window.__ModuleLoader__.load({
             emit()
           }).catch(function (error) {
             if (disposed || seq !== saveSequence) return
-            console.warn('[vscode-themes] 保存主题偏好失败', error)
+            console.warn('[dsh-palette] 保存主题偏好失败', error)
             store.status = 'error'
             emit()
           })
@@ -948,7 +961,7 @@ window.__ModuleLoader__.load({
             const off = slots.register({ name: SETTINGS_SLOT, id: ROW_ID, order: ROW_ORDER }, ThemeRow)
             if (typeof off === 'function') rowDisposers.push(off)
           } catch (error) {
-            console.warn('[vscode-themes] 设置行注册失败', error)
+            console.warn('[dsh-palette] 设置行注册失败', error)
           }
         }
         try {
@@ -958,7 +971,7 @@ window.__ModuleLoader__.load({
             registerRows()
           }
         } catch (error) {
-          console.warn('[vscode-themes] 设置行注册失败', error)
+          console.warn('[dsh-palette] 设置行注册失败', error)
         }
       }
 
@@ -977,7 +990,7 @@ window.__ModuleLoader__.load({
               try { off() } catch (error) {}
             }
           }
-        }, 'vscode-themes: lifecycle')
+        }, 'dsh-palette: lifecycle')
       }
     }
 

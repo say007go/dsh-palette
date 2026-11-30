@@ -1,8 +1,8 @@
-# dsh-vscode-themes
+# dsh-palette
 
-DSH 配色插件：内置 39 款 VS Code 精选的低饱和主题（23 款深色 + 16 款浅色）。设置页同时保留“深色”“浅色”两个主题选择；界面当前处于哪种外观，就自动采用对应的一套。切换 DSH 原生外观或系统深浅色时自动跟随，不需要保存，也不需要重启 DSH。
+DSH 配色插件：内置 39 款精选的低饱和主题（23 款深色 + 16 款浅色），主题取自 VS Code 社区常用配色。设置页同时保留“深色”“浅色”两个主题选择；界面当前处于哪种外观，就自动采用对应的一套。切换 DSH 原生外观或系统深浅色时自动跟随，不需要保存，也不需要重启 DSH。
 
-当前版本：0.3.0。
+当前版本：0.4.0。
 
 ## 功能
 
@@ -23,21 +23,36 @@ DSH 配色插件：内置 39 款 VS Code 精选的低饱和主题（23 款深色
 
 要求：DSH desktop（在 0.2.2-rc.5 上验证），Node.js 18 及以上。插件没有运行时第三方依赖，也没有构建步骤。
 
-### 从 npm 安装（发布后）
+### 从 GitHub 获取后安装
 
 ~~~bash
-dsh plugin --profile desktop add dsh-vscode-themes
+git clone https://github.com/say007go/dsh-palette.git
+cd dsh-palette
+dsh plugin --profile desktop add "link:/absolute/path/to/dsh-palette"
 ~~~
 
-当前版本的 dsh plugin add 只会写入 profile 依赖，不会自动登记 bundle。请打开 profile 目录下的 package.json（Windows 通常为 %USERPROFILE%\.dsh\profiles\desktop\package.json，其他平台为 ~/.dsh/profiles/desktop/package.json），确认 dsh.profile.bundles 数组中包含 dsh-vscode-themes。若没有，把它追加到数组末尾。
+link: 后面请换成实际绝对路径（Windows 用正斜杠也可以，例如 D:/path/to/dsh-palette）。
 
-### 从本地目录安装
+### 关于 npm
 
-~~~bash
-dsh plugin --profile desktop add "link:/absolute/path/to/dsh-vscode-themes"
-~~~
+dsh-palette 在 npm registry 上已被其他包占用，因此本仓库不使用这个名称发布 npm 包。需要 npm 分发时，请改用带 scope 的名称，例如 @say007go/dsh-palette，并同步修改 package.json 与插件 id。
 
-同样需要在 dsh.profile.bundles 中追加 dsh-vscode-themes。修改 profile 配置后，宿主会重新组合插件；客户端资源由 dsh-client-hmr 热更新。若只改了宿主半边 lib/index.js，需要修改一次 profile 的 cordis.patch.yml 触发 recomposition，或重启 DSH。
+### 登记 bundle
+
+当前版本的 dsh plugin add 只会写入 profile 依赖，不会自动登记 bundle。请打开 profile 目录下的 package.json（Windows 通常为 %USERPROFILE%\.dsh\profiles\desktop\package.json，其他平台为 ~/.dsh/profiles/desktop/package.json），确认 dsh.profile.bundles 数组中包含 dsh-palette。若没有，把它追加到数组末尾。
+
+修改 profile 配置后，宿主会重新组合插件；客户端资源由 dsh-client-hmr 热更新。若只改了宿主半边 lib/index.js，需要修改一次 profile 的 cordis.patch.yml 触发 recomposition，或重启 DSH。
+
+## 从旧版升级
+
+0.4.0 将包名、插件 id、设置行 id、HTTP 前缀、偏好目录和 localStorage key 从 dsh-vscode-themes / vscode-themes 改为 dsh-palette。
+
+- 偏好文件：新路径为 ~/.dsh/storages/dsh-palette/settings.json；新文件不存在时会读取旧路径 ~/.dsh/storages/vscode-themes/settings.json。
+- 浏览器缓存：新 key 为 dsh.palette.preference；读取到旧 key dsh.vscode-themes.preference 时会迁移一次。
+- profile：把依赖和 dsh.profile.bundles 中的 dsh-vscode-themes 替换为 dsh-palette；旧的 link 路径若仍指向旧目录，也要同步改成新目录。
+- 旧版和新版不要同时登记，否则两个客户端模块会同时注册设置行和 token 覆盖。
+
+本机当前开发目录仍叫 dsh-palette，这是为了避免在 DSH 运行时移动正在被插件图加载的目录；包名、插件 id 和 GitHub 仓库名已经是 dsh-palette。关闭 DSH 后可以把目录重命名为 dsh-palette，再同步 profile 中的 link 路径。
 
 ## 使用
 
@@ -49,10 +64,10 @@ dsh plugin --profile desktop add "link:/absolute/path/to/dsh-vscode-themes"
 
 ## 实现
 
-- 宿主半边在 /vscode-themes 前缀下提供 GET/POST api/preference，偏好保存在 ~/.dsh/storages/vscode-themes/settings.json。
+- 宿主半边在 /dsh-palette 前缀下提供 GET/POST api/preference，偏好保存在 ~/.dsh/storages/dsh-palette/settings.json。
 - 偏好 schema v3 只有 darkThemeId 与 lightThemeId 两个字段。GET 返回 {ok:true, preference:{darkThemeId, lightThemeId}|null}；POST 接受同一结构，或用 {themeId:null} / {preference:null} 清除。
 - 写入使用同目录唯一临时文件加 rename，避免并发写互相覆盖；请求体上限 8 KB；POST 做同源检查；未知错误只返回固定提示，不泄露本地路径。
-- 浏览器半边不注册新主题，也不调用 theme.setTheme。它把每套主题的 179 个 --dsw-* token 各算一份，组成 { token: { light, dark } }，交给 theme.overrideTokens("vscode-themes", ...)。
+- 浏览器半边不注册新主题，也不调用 theme.setTheme。它把每套主题的 179 个 --dsw-* token 各算一份，组成 { token: { light, dark } }，交给 theme.overrideTokens("dsh-palette", ...)。
 - 设置页的两个下拉复用 @deepseek-ai/dsh-client-ui-primitives 的 Menu 与 IconChevronDownOutlineRegular，按钮沿用原生 selector 的高度、圆角、内边距、间距与 hover；平台模块不可用时才退回原生 select。
 - ui-theme 按当前 active.colorScheme 从这层覆盖里取 light 或 dark 的值，再合并到当前主题。因此插件不需要监听 matchMedia，也不与原生外观偏好争夺控制权。
 - 偏好写 localStorage 作为首屏缓存；启动时先应用缓存，再以宿主保存值为准。迟到的启动请求不会覆盖用户已经做出的选择。
@@ -62,7 +77,7 @@ dsh plugin --profile desktop add "link:/absolute/path/to/dsh-vscode-themes"
 ## 测试
 
 ~~~bash
-cd "dsh-palette"
+cd "path/to/dsh-palette"
 node --test
 ~~~
 
@@ -77,9 +92,9 @@ npm pack --dry-run
 ## 目录
 
 ~~~text
-dsh-vscode-themes/
+dsh-palette/
   package.json            插件清单与 exports
-  cordis.patch.yml        bundle patch，向宿主插件图插入 vscode-themes
+  cordis.patch.yml        bundle patch，向宿主插件图插入 dsh-palette
   lib/index.js            宿主半边：偏好文件与 HTTP 路由
   client/client.js        浏览器半边：39 套主题、token、override、设置行
   test/client.test.mjs    客户端测试（11 个用例）
@@ -95,7 +110,7 @@ dsh-vscode-themes/
 - 真实桌面 GUI 的截图验收尚未完成：dsh web 需要启动时打印的 token，外部浏览器无法通过认证；没有绕过认证。
 - 应用自身约 450 个 --dsw-* 变量，本插件覆盖 179 个；未覆盖的主要是静态调色板、圆角、字体、阴影和渐变，会回落到 DSH 默认主题。
 - 当前外观是浅色时选择“深色”主题，界面不会立即变暗，只会在切到深色外观时生效。这是“各存一套”的预期行为。
-- 仓库尚未配置 remote，npm 包也尚未发布；安装命令以上传 npm 或使用本地 link 为前提。
+- npm 同名包已被占用，本仓库不发布 unscoped npm 包。
 
 ## 许可
 

@@ -15,7 +15,7 @@ import {
 } from '../lib/index.js'
 
 function workspace() {
-  const dir = mkdtempSync(join(tmpdir(), 'vscode-themes-'))
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-palette-'))
   return join(dir, 'settings.json')
 }
 
@@ -41,7 +41,7 @@ function call(handler, options) {
   const body = options.body
   const req = Readable.from(body === undefined ? [] : [Buffer.from(body, 'utf8')])
   req.method = options.method || 'GET'
-  req.url = options.url || '/vscode-themes/api/preference'
+  req.url = options.url || '/dsh-palette/api/preference'
   req.headers = options.headers || {}
   const res = fakeResponse()
   return handler(req, res).then(function () {
@@ -134,11 +134,11 @@ test('serves health and paired preference over the prefix route', async function
   const file = workspace()
   const handler = createHandler({ file })
 
-  const health = await call(handler, { url: '/vscode-themes/api/health' })
+  const health = await call(handler, { url: '/dsh-palette/api/health' })
   assert.equal(health.status, 200)
-  assert.equal(JSON.parse(health.body).name, 'vscode-themes')
+  assert.equal(JSON.parse(health.body).name, 'dsh-palette')
 
-  const head = await call(handler, { method: 'HEAD', url: '/vscode-themes/api/health' })
+  const head = await call(handler, { method: 'HEAD', url: '/dsh-palette/api/health' })
   assert.equal(head.status, 200)
   assert.equal(head.body, '')
 
@@ -256,7 +256,7 @@ test('rejects cross-site writes and invalid preferences', async function () {
   })
   assert.equal(tooLarge.status, 413)
 
-  const missingRoute = await call(handler, { url: '/vscode-themes/api/nope' })
+  const missingRoute = await call(handler, { url: '/dsh-palette/api/nope' })
   assert.equal(missingRoute.status, 404)
   assert.equal(readPreference(file), null)
 })
@@ -281,13 +281,13 @@ test('clears explicit null pairs, compares origins case-insensitively, and sends
   })
   assert.equal(saved.status, 200)
 
-  const health = await call(handler, { url: '/vscode-themes/api/health' })
+  const health = await call(handler, { url: '/dsh-palette/api/health' })
   assert.equal(health.headers['x-content-type-options'], 'nosniff')
   assert.equal(health.headers['cache-control'], 'no-store')
 })
 
 test('returns a generic 500 without leaking filesystem paths', async function () {
-  const directory = mkdtempSync(join(tmpdir(), 'vscode-themes-blocked-'))
+  const directory = mkdtempSync(join(tmpdir(), 'dsh-palette-blocked-'))
   const target = join(directory, 'settings.json')
   mkdirSync(target)
   const handler = createHandler({ file: target })
