@@ -102,7 +102,6 @@ dsh-palette/
   README.md               本文件
   LICENSE                 MIT
   icon.svg                插件图标
-  HANDOFF.md              开发与交接说明
 ~~~
 
 ## 已知限制
