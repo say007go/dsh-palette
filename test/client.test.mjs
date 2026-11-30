@@ -17,8 +17,19 @@ const stubReact = {
   useState(initial) { return [initial, function () {}] },
   useEffect() {}
 }
+const menuCalls = []
+const stubPrimitives = {
+  Menu(props) {
+    menuCalls.push(props)
+    return props.anchor
+  },
+  IconChevronDownOutlineRegular(props) {
+    return { type: 'IconChevron', props, children: [] }
+  }
+}
 const client = definition.factory(function (name) {
   if (name === 'react') return stubReact
+  if (name === '@deepseek-ai/dsh-client-ui-primitives') return stubPrimitives
   throw new Error('unexpected module: ' + name)
 })
 
@@ -38,6 +49,12 @@ function textOf(node) {
   if (node === null || node === undefined || typeof node === 'boolean') return ''
   if (typeof node === 'string' || typeof node === 'number') return String(node)
   return (node.children || []).map(textOf).join('')
+}
+
+function renderTree(node) {
+  if (!node || typeof node !== 'object') return node
+  if (typeof node.type === 'function') return renderTree(node.type(node.props))
+  return Object.assign({}, node, { children: (node.children || []).map(renderTree) })
 }
 
 function flush() {
@@ -340,37 +357,49 @@ test('one paired row applies overrides and saves immediately', async function ()
     assert.equal(overrides[1].tokens['--dsw-alias-bg-base'].dark, hostDark['--dsw-alias-bg-base'])
     assert.equal(overrides[1].tokens['--dsw-alias-bg-base'].light, hostLight['--dsw-alias-bg-base'])
 
-    let tree = rows.get('vscode-themes')()
+    menuCalls.length = 0
+    let tree = renderTree(rows.get('vscode-themes')())
     assert.equal(tree.type, 'div')
     assert.ok(textOf(tree).indexOf('配色') >= 0)
     let controls = tree.children[1]
-    let labels = controls.children.filter(function (child) { return child && child.type === 'label' })
-    assert.equal(labels.length, 2)
-    let darkSelect = labels[0].children[1]
-    let lightSelect = labels[1].children[1]
-    assert.equal(darkSelect.props.value, 'solarized-dark')
-    assert.equal(lightSelect.props.value, 'solarized-light')
+    assert.equal(controls.children.length, 2)
+    let darkButton = controls.children[0].children[1]
+    let lightButton = controls.children[1].children[1]
+    assert.equal(darkButton.type, 'button')
+    assert.equal(darkButton.props['aria-haspopup'], 'menu')
+    assert.equal(darkButton.props.style.padding, '0 14px')
+    assert.equal(darkButton.props.style.gap, '12px')
+    assert.equal(darkButton.props.style.borderRadius, 'var(--dsw-radius-md, 8px)')
+    assert.ok(textOf(darkButton).indexOf('Solarized Dark') >= 0)
+    assert.ok(textOf(lightButton).indexOf('Solarized Light') >= 0)
+    assert.equal(controls.children.some(function (child) { return child && child.type === 'select' }), false)
+    assert.equal(menuCalls.length, 2)
+    let darkMenu = menuCalls[0]
+    let lightMenu = menuCalls[1]
+    assert.equal(darkMenu.selectedId, 'solarized-dark')
+    assert.equal(darkMenu.items.length, 17)
+    assert.equal(lightMenu.selectedId, 'solarized-light')
+    assert.equal(lightMenu.items.length, 12)
     assert.equal(controls.children.some(function (child) { return child && child.props && child.props.role === 'switch' }), false)
-    assert.equal(controls.children.some(function (child) { return child && child.type === 'button' }), false)
 
-    darkSelect.props.onChange({ target: { value: 'nord' } })
+    darkMenu.onSelect('nord')
     await flush()
     let posts = calls.filter(function (call) { return call.method === 'POST' })
     assert.equal(posts.length, 1)
     assert.deepEqual(JSON.parse(posts[0].body), { darkThemeId: 'nord', lightThemeId: 'solarized-light' })
-    tree = rows.get('vscode-themes')()
+    menuCalls.length = 0
+    tree = renderTree(rows.get('vscode-themes')())
     controls = tree.children[1]
-    labels = controls.children.filter(function (child) { return child && child.type === 'label' })
-    assert.equal(labels[0].children[1].props.value, 'nord')
+    assert.ok(textOf(controls.children[0].children[1]).indexOf('Nord') >= 0)
     assert.match(textOf(tree), /已保存/)
 
-    lightSelect = labels[1].children[1]
-    lightSelect.props.onChange({ target: { value: 'nord-light' } })
+    lightMenu = menuCalls[1]
+    lightMenu.onSelect('nord-light')
     await flush()
     posts = calls.filter(function (call) { return call.method === 'POST' })
     assert.equal(posts.length, 2)
     assert.deepEqual(JSON.parse(posts[1].body), { darkThemeId: 'nord', lightThemeId: 'nord-light' })
-    tree = rows.get('vscode-themes')()
+    tree = renderTree(rows.get('vscode-themes')())
     assert.match(textOf(tree), /已保存/)
 
     for (const effect of effects) {
@@ -426,18 +455,21 @@ test('serializes an in-flight save before sending the newer selection', async fu
     })
     await flush()
 
-    const tree = rows.get('vscode-themes')()
-    const darkSelect = tree.children[1].children.filter(function (child) {
-      return child && child.type === 'label'
-    })[0].children[1]
+    menuCalls.length = 0
+    const tree = renderTree(rows.get('vscode-themes')())
+    const darkButton = tree.children[1].children[0].children[1]
+    assert.equal(darkButton.type, 'button')
+    assert.equal(darkButton.props['aria-haspopup'], 'menu')
     const defaultLight = client.__internals.DEFAULT_LIGHT
 
-    darkSelect.props.onChange({ target: { value: 'nord' } })
+    menuCalls[0].onSelect('nord')
     await flush()
     assert.equal(posts.length, 1)
     assert.deepEqual(posts[0].body, { darkThemeId: 'nord', lightThemeId: defaultLight })
 
-    darkSelect.props.onChange({ target: { value: 'ayu-dark' } })
+    menuCalls.length = 0
+    renderTree(rows.get('vscode-themes')())
+    menuCalls[0].onSelect('ayu-dark')
     await flush()
     assert.equal(posts.length, 1, 'the newer save must wait for the in-flight request')
     assert.match(textOf(rows.get('vscode-themes')()), /保存中/)

@@ -42,7 +42,7 @@ dsh plugin --profile desktop add "link:/absolute/path/to/dsh-vscode-themes"
 ## 使用
 
 1. 打开 设置 → 通用 → 配色。
-2. 行内有两个下拉：“深色”和“浅色”。选择会立即保存。
+2. 行内有两个下拉：“深色”和“浅色”。控件复用 DSH 原生设置页的 Menu 与按钮样式（36px 高、圆角、悬停底色、右侧 chevron），选择会立即保存。
 3. 当前外观正好是这一侧时，界面同时立即变化。例如当前是深色外观，在“深色”里选 Nord，界面马上变 Nord；在“浅色”里选 Nord Light，则先保存，等 DSH 或系统切到浅色时自动使用。
 4. 行内显示“保存中…”“已保存”或“保存失败”。失败时点击“重试”重新提交当前两套选择。
 5. DSH 原生的“浅色 / 深色 / 跟随系统”外观设置保持原样，插件不夺取这个开关。
@@ -53,6 +53,7 @@ dsh plugin --profile desktop add "link:/absolute/path/to/dsh-vscode-themes"
 - 偏好 schema v3 只有 darkThemeId 与 lightThemeId 两个字段。GET 返回 {ok:true, preference:{darkThemeId, lightThemeId}|null}；POST 接受同一结构，或用 {themeId:null} / {preference:null} 清除。
 - 写入使用同目录唯一临时文件加 rename，避免并发写互相覆盖；请求体上限 8 KB；POST 做同源检查；未知错误只返回固定提示，不泄露本地路径。
 - 浏览器半边不注册新主题，也不调用 theme.setTheme。它把每套主题的 179 个 --dsw-* token 各算一份，组成 { token: { light, dark } }，交给 theme.overrideTokens("vscode-themes", ...)。
+- 设置页的两个下拉复用 @deepseek-ai/dsh-client-ui-primitives 的 Menu 与 IconChevronDownOutlineRegular，按钮沿用原生 selector 的高度、圆角、内边距、间距与 hover；平台模块不可用时才退回原生 select。
 - ui-theme 按当前 active.colorScheme 从这层覆盖里取 light 或 dark 的值，再合并到当前主题。因此插件不需要监听 matchMedia，也不与原生外观偏好争夺控制权。
 - 偏好写 localStorage 作为首屏缓存；启动时先应用缓存，再以宿主保存值为准。迟到的启动请求不会覆盖用户已经做出的选择。
 - 覆盖 179 个变量：154 个 alias、22 个 specific、3 个效果类 token，涉及设置页、侧栏、输入框、消息气泡、Markdown、diff、JSON 树和遮罩等表面。
@@ -65,7 +66,7 @@ cd "dsh-palette"
 node --test
 ~~~
 
-当前 18 个用例全部通过：11 个客户端用例、7 个宿主用例。覆盖主题清单与顺序、深浅配对、偏好归一化、179 个 token 的完整性与双色 override、全部文本 token 的对比度、host v3 路由与迁移读取、同源与大小写校验、500 脱敏、设置行渲染、自动保存与保存串行化、迟到 hydrate 和生命周期释放。
+当前 18 个用例全部通过：11 个客户端用例、7 个宿主用例。覆盖主题清单与顺序、深浅配对、偏好归一化、179 个 token 的完整性与双色 override、全部文本 token 的对比度、host v3 路由与迁移读取、同源与大小写校验、500 脱敏、原生 Menu 设置行渲染、自动保存与保存串行化、迟到 hydrate 和生命周期释放。
 
 发布前可检查打包内容：
 
@@ -81,7 +82,7 @@ dsh-vscode-themes/
   cordis.patch.yml        bundle patch，向宿主插件图插入 vscode-themes
   lib/index.js            宿主半边：偏好文件与 HTTP 路由
   client/client.js        浏览器半边：29 套主题、token、override、设置行
-  test/client.test.mjs    客户端测试（10 个用例）
+  test/client.test.mjs    客户端测试（11 个用例）
   test/host.test.mjs      宿主路由与偏好读写测试（7 个用例）
   README.md               本文件
   LICENSE                 MIT

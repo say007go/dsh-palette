@@ -6,6 +6,19 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const { useState, useEffect } = React
 
+    // 原生设置页的下拉是 primitives 的 Menu + button；可用时完全复用同一套控件。
+    let Menu = null
+    let IconChevronDownOutlineRegular = null
+    try {
+      const primitives = require('@deepseek-ai/dsh-client-ui-primitives')
+      Menu = primitives && primitives.Menu ? primitives.Menu : null
+      IconChevronDownOutlineRegular = primitives && primitives.IconChevronDownOutlineRegular
+        ? primitives.IconChevronDownOutlineRegular
+        : null
+    } catch (error) {
+      // 独立加载客户端 bundle 时可能没有该平台模块；此时退回原生 select。
+    }
+
     const SETTINGS_SLOT = 'settings.general.item'
     const ROW_ID = 'vscode-themes'
     const ROW_ORDER = 12
@@ -583,13 +596,63 @@ window.__ModuleLoader__.load({
         flex: '0 0 auto',
         flexWrap: 'nowrap'
       },
+      picker: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px'
+      },
+      selector: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '12px',
+        height: '36px',
+        minWidth: '168px',
+        maxWidth: '224px',
+        padding: '0 14px',
+        border: 'none',
+        borderRadius: 'var(--dsw-radius-md, 8px)',
+        background: 'var(--dsw-alias-bg-module-platform, #353638)',
+        color: 'var(--dsw-alias-label-primary, #F9FAFB)',
+        font: 'inherit',
+        fontSize: '14px',
+        lineHeight: '22px',
+        cursor: 'pointer',
+        boxSizing: 'border-box',
+        textAlign: 'left'
+      },
+      selectorHover: {
+        background: 'var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08))'
+      },
+      selectorLabel: {
+        flex: '1 1 auto',
+        minWidth: 0,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap'
+      },
+      chevronBox: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flex: '0 0 auto',
+        width: '16px',
+        height: '16px'
+      },
+      chevronFallback: {
+        width: '6px',
+        height: '6px',
+        marginTop: '-4px',
+        borderRight: '1.5px solid currentColor',
+        borderBottom: '1.5px solid currentColor',
+        transform: 'rotate(45deg)'
+      },
       select: {
         appearance: 'none',
         WebkitAppearance: 'none',
         height: '36px',
-        minWidth: '150px',
-        maxWidth: '170px',
-        padding: '0 32px 0 12px',
+        minWidth: '168px',
+        maxWidth: '224px',
+        padding: '0 38px 0 14px',
         border: 'none',
         borderRadius: 'var(--dsw-radius-md, 8px)',
         background: 'var(--dsw-alias-bg-module-platform, #353638)',
@@ -600,13 +663,8 @@ window.__ModuleLoader__.load({
         cursor: 'pointer',
         backgroundImage: 'url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2212%22%20height=%2212%22%20viewBox=%220%200%2012%2012%22%3E%3Cpath%20d=%22M3%204.5%206%207.5%209%204.5%22%20fill=%22none%22%20stroke=%22%238B919C%22%20stroke-width=%221.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E)',
         backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'right 10px center',
+        backgroundPosition: 'right 14px center',
         backgroundSize: '12px 12px'
-      },
-      pairLabel: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px'
       },
       pairLabelText: {
         fontSize: '12px',
@@ -641,6 +699,69 @@ window.__ModuleLoader__.load({
     }
 
     const OVERRIDE_SOURCE = 'vscode-themes'
+
+    function ThemePicker(props) {
+      const [open, setOpen] = useState(false)
+      const [hovered, setHovered] = useState(false)
+      const kind = props.kind
+      const label = kind === 'dark' ? '深色' : '浅色'
+      const selected = THEME_MAP.get(props.value)
+      const labelText = selected ? selected.name : '选择主题'
+      const items = props.items.map(function (item) {
+        return { id: item.id, label: item.name }
+      })
+      const chevron = h('span', { style: styles.chevronBox, 'aria-hidden': 'true' },
+        IconChevronDownOutlineRegular
+          ? h(IconChevronDownOutlineRegular, { width: 16, height: 16 })
+          : h('span', { style: styles.chevronFallback })
+      )
+      const button = h('button', {
+        type: 'button',
+        'aria-haspopup': 'menu',
+        'aria-expanded': open ? 'true' : 'false',
+        'aria-label': label + '主题',
+        title: label + '主题：' + labelText,
+        onClick: function () { setOpen(!open) },
+        onMouseEnter: function () { setHovered(true) },
+        onMouseLeave: function () { setHovered(false) },
+        style: hovered ? Object.assign({}, styles.selector, styles.selectorHover) : styles.selector
+      },
+        h('span', { style: styles.selectorLabel }, labelText),
+        chevron
+      )
+      if (Menu) {
+        return h('div', { style: styles.picker },
+          h('span', { style: styles.pairLabelText }, label),
+          h(Menu, {
+            open: open,
+            onClose: function () { setOpen(false) },
+            portal: true,
+            align: 'end',
+            selectedId: props.value,
+            items: items,
+            onSelect: function (id) {
+              setOpen(false)
+              props.onSelect(id)
+            },
+            anchor: button
+          })
+        )
+      }
+      return h('label', { style: styles.picker },
+        h('span', { style: styles.pairLabelText }, label),
+        h('select', {
+          value: props.value,
+          onChange: function (event) {
+            props.onSelect(event && event.target ? event.target.value : '')
+          },
+          style: styles.select,
+          title: label + '主题',
+          'aria-label': label + '主题'
+        }, props.items.map(function (item) {
+          return h('option', { key: item.id, value: item.id }, item.name)
+        }))
+      )
+    }
 
     function apply(ctx) {
       const getService = function (name) {
@@ -770,24 +891,6 @@ window.__ModuleLoader__.load({
         else if (status === 'error') statusText = '保存失败'
         else if (state.saved && samePreference(state.saved, preferenceOfState(state))) statusText = '已保存'
 
-        function pairSelect(kind, value, items) {
-          const label = kind === 'dark' ? '深色' : '浅色'
-          return h('label', { style: styles.pairLabel },
-            h('span', { style: styles.pairLabelText }, label),
-            h('select', {
-              value: value,
-              onChange: function (event) {
-                selectTheme(kind, event && event.target ? event.target.value : '')
-              },
-              style: styles.select,
-              title: label + '主题',
-              'aria-label': label + '主题'
-            }, items.map(function (item) {
-              return h('option', { key: item.id, value: item.id }, item.name)
-            }))
-          )
-        }
-
         return h('div', { style: styles.row },
           h('div', { style: styles.text },
             h('div', { style: styles.title }, '配色'),
@@ -801,8 +904,18 @@ window.__ModuleLoader__.load({
             ) : null
           ),
           h('div', { style: styles.controls },
-            pairSelect('dark', state.darkThemeId, DARK_THEMES),
-            pairSelect('light', state.lightThemeId, LIGHT_THEMES)
+            h(ThemePicker, {
+              kind: 'dark',
+              value: state.darkThemeId,
+              items: DARK_THEMES,
+              onSelect: function (id) { selectTheme('dark', id) }
+            }),
+            h(ThemePicker, {
+              kind: 'light',
+              value: state.lightThemeId,
+              items: LIGHT_THEMES,
+              onSelect: function (id) { selectTheme('light', id) }
+            })
           )
         )
       }
@@ -871,7 +984,8 @@ window.__ModuleLoader__.load({
       currentPreference: currentPreference,
       preferenceOfState: preferenceOfState,
       pairForTheme: pairForTheme,
-      buildOverrides: buildOverrides
+      buildOverrides: buildOverrides,
+      ThemePicker: ThemePicker
     }
     return exports
   }
