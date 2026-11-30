@@ -369,11 +369,8 @@ window.__ModuleLoader__.load({
     }
 
     const store = {
-      mode: 'manual',
-      themeId: null,
       darkThemeId: DEFAULT_DARK,
       lightThemeId: DEFAULT_LIGHT,
-      desired: null,
       saved: null,
       status: null,
       hydrated: false,
@@ -383,11 +380,8 @@ window.__ModuleLoader__.load({
 
     function snapshot() {
       return {
-        mode: store.mode,
-        themeId: store.themeId,
         darkThemeId: store.darkThemeId,
         lightThemeId: store.lightThemeId,
-        desired: store.desired,
         saved: store.saved,
         status: store.status,
         hydrated: store.hydrated
@@ -420,52 +414,43 @@ window.__ModuleLoader__.load({
 
     function normalizePreference(value) {
       if (!value || typeof value !== 'object') return null
-      const mode = value.mode === 'system' ? 'system' : 'manual'
-      const themeId = typeof value.themeId === 'string' && THEME_MAP.has(value.themeId) ? value.themeId : null
-      const darkThemeId = typeof value.darkThemeId === 'string' && DARK_SET.has(value.darkThemeId) ? value.darkThemeId : DEFAULT_DARK
-      const lightThemeId = typeof value.lightThemeId === 'string' && LIGHT_SET.has(value.lightThemeId) ? value.lightThemeId : DEFAULT_LIGHT
-      if (mode === 'system') {
-        return { mode: 'system', themeId: null, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+      const darkThemeId = typeof value.darkThemeId === 'string' && DARK_SET.has(value.darkThemeId)
+        ? value.darkThemeId
+        : null
+      const lightThemeId = typeof value.lightThemeId === 'string' && LIGHT_SET.has(value.lightThemeId)
+        ? value.lightThemeId
+        : null
+      if (darkThemeId || lightThemeId) {
+        return {
+          darkThemeId: darkThemeId || DEFAULT_DARK,
+          lightThemeId: lightThemeId || DEFAULT_LIGHT
+        }
       }
-      if (!themeId) return null
-      return { mode: 'manual', themeId: themeId, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+      if (typeof value.themeId === 'string' && THEME_MAP.has(value.themeId)) {
+        return pairForTheme(value.themeId)
+      }
+      return null
     }
 
-    function makePreference(mode, themeId, darkThemeId, lightThemeId) {
-      if (mode === 'system') return { mode: 'system', themeId: null, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
-      if (!themeId) return null
-      return { mode: 'manual', themeId: themeId, darkThemeId: darkThemeId, lightThemeId: lightThemeId }
+    function makePreference(darkThemeId, lightThemeId) {
+      return {
+        darkThemeId: DARK_SET.has(darkThemeId) ? darkThemeId : DEFAULT_DARK,
+        lightThemeId: LIGHT_SET.has(lightThemeId) ? lightThemeId : DEFAULT_LIGHT
+      }
     }
 
     function samePreference(first, second) {
       if (!first || !second) return first === second
-      return first.mode === second.mode &&
-        first.themeId === second.themeId &&
-        first.darkThemeId === second.darkThemeId &&
+      return first.darkThemeId === second.darkThemeId &&
         first.lightThemeId === second.lightThemeId
     }
 
     function currentPreference() {
-      return makePreference(store.mode, store.themeId, store.darkThemeId, store.lightThemeId)
+      return makePreference(store.darkThemeId, store.lightThemeId)
     }
 
     function preferenceOfState(state) {
-      return makePreference(state.mode, state.themeId, state.darkThemeId, state.lightThemeId)
-    }
-
-    function currentScheme() {
-      try {
-        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        }
-      } catch (error) {}
-      return 'dark'
-    }
-
-    function resolvePreferenceTheme(preference, scheme) {
-      if (!preference) return null
-      if (preference.mode === 'system') return scheme === 'light' ? preference.lightThemeId : preference.darkThemeId
-      return preference.themeId
+      return makePreference(state.darkThemeId, state.lightThemeId)
     }
 
     function pairForTheme(themeId) {
@@ -478,6 +463,22 @@ window.__ModuleLoader__.load({
       return { darkThemeId: DEFAULT_DARK, lightThemeId: DEFAULT_LIGHT }
     }
 
+    function buildOverrides(darkThemeId, lightThemeId) {
+      const darkDefinition = THEME_MAP.get(darkThemeId) || THEME_MAP.get(DEFAULT_DARK)
+      const lightDefinition = THEME_MAP.get(lightThemeId) || THEME_MAP.get(DEFAULT_LIGHT)
+      const darkTokens = buildTokens(darkDefinition)
+      const lightTokens = buildTokens(lightDefinition)
+      const overrides = {}
+      for (const name of Object.keys(darkTokens)) {
+        const darkValue = darkTokens[name]
+        const lightValue = lightTokens[name]
+        if (typeof darkValue === 'string' && typeof lightValue === 'string') {
+          overrides[name] = { light: lightValue, dark: darkValue }
+        }
+      }
+      return overrides
+    }
+
     function readCache() {
       try {
         if (typeof localStorage === 'undefined') return undefined
@@ -485,7 +486,7 @@ window.__ModuleLoader__.load({
         if (!raw) return undefined
         const parsed = JSON.parse(raw)
         if (!parsed || typeof parsed !== 'object') return undefined
-        if (!('themeId' in parsed) && !('mode' in parsed) && !('darkThemeId' in parsed)) return undefined
+        if (!('darkThemeId' in parsed) && !('lightThemeId' in parsed) && !('themeId' in parsed) && !('mode' in parsed)) return undefined
         return normalizePreference(parsed)
       } catch (error) {
         return undefined
@@ -495,14 +496,15 @@ window.__ModuleLoader__.load({
     function writeCache(preference) {
       try {
         if (typeof localStorage === 'undefined') return
-        const payload = preference ? {
-          mode: preference.mode,
-          themeId: preference.themeId,
+        if (!preference) {
+          localStorage.removeItem(CACHE_KEY)
+          return
+        }
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
           darkThemeId: preference.darkThemeId,
           lightThemeId: preference.lightThemeId,
           savedAt: Date.now()
-        } : { themeId: null, savedAt: Date.now() }
-        localStorage.setItem(CACHE_KEY, JSON.stringify(payload))
+        }))
       } catch (error) {}
     }
 
@@ -510,7 +512,7 @@ window.__ModuleLoader__.load({
       const response = await fetch(endpoint('api/preference'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(preference || { themeId: null })
+        body: JSON.stringify(preference)
       })
       if (!response.ok) {
         let message = 'HTTP ' + response.status
@@ -521,26 +523,6 @@ window.__ModuleLoader__.load({
         throw new Error(message)
       }
       return response.json()
-    }
-
-    function registerThemes(theme) {
-      const disposers = []
-      for (const definition of THEMES) {
-        try {
-          disposers.push(theme.register({
-            id: definition.id,
-            colorScheme: definition.scheme === 'light' ? 'light' : 'dark',
-            tokens: buildTokens(definition)
-          }))
-        } catch (error) {
-          console.warn('[vscode-themes] 主题注册失败：' + definition.id, error)
-        }
-      }
-      return function () {
-        for (const dispose of disposers) {
-          try { dispose() } catch (error) {}
-        }
-      }
     }
 
     const styles = {
@@ -565,15 +547,10 @@ window.__ModuleLoader__.load({
         lineHeight: '22px',
         color: 'var(--dsw-alias-label-primary, #F9FAFB)'
       },
-      desc: {
-        fontSize: '12px',
-        lineHeight: '18px',
-        color: 'var(--dsw-alias-label-caption, #81858C)'
-      },
       controls: {
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
+        gap: '12px',
         flex: '0 0 auto',
         flexWrap: 'nowrap'
       },
@@ -581,8 +558,8 @@ window.__ModuleLoader__.load({
         appearance: 'none',
         WebkitAppearance: 'none',
         height: '36px',
-        minWidth: '196px',
-        maxWidth: '260px',
+        minWidth: '150px',
+        maxWidth: '170px',
         padding: '0 32px 0 12px',
         border: 'none',
         borderRadius: 'var(--dsw-radius-md, 8px)',
@@ -598,45 +575,6 @@ window.__ModuleLoader__.load({
         backgroundPosition: 'right 10px center',
         backgroundSize: '12px 12px'
       },
-      pairSelect: {
-        minWidth: '150px',
-        maxWidth: '170px'
-      },
-      selectDisabled: {
-        opacity: 0.5,
-        cursor: 'default'
-      },
-      switchTrack: function (on) {
-        return {
-          position: 'relative',
-          width: '36px',
-          height: '20px',
-          padding: '0',
-          border: 'none',
-          borderRadius: '999px',
-          background: on ? 'var(--dsw-alias-button-primary-fill, #4D6BFE)' : 'var(--dsw-alias-bg-module-platform, #353638)',
-          cursor: 'pointer',
-          flex: '0 0 auto',
-          transition: 'background 0.15s'
-        }
-      },
-      switchThumb: function (on) {
-        return {
-          position: 'absolute',
-          top: '2px',
-          left: on ? '18px' : '2px',
-          width: '16px',
-          height: '16px',
-          borderRadius: '50%',
-          background: on ? 'var(--dsw-alias-label-primary-foreground, #FFFFFF)' : 'var(--dsw-alias-label-caption, #81858C)',
-          transition: 'left 0.15s'
-        }
-      },
-      switchLabel: {
-        fontSize: '14px',
-        lineHeight: '22px',
-        color: 'var(--dsw-alias-label-primary, #F9FAFB)'
-      },
       pairLabel: {
         display: 'inline-flex',
         alignItems: 'center',
@@ -646,6 +584,20 @@ window.__ModuleLoader__.load({
         fontSize: '12px',
         lineHeight: '18px',
         color: 'var(--dsw-alias-label-caption, #81858C)'
+      },
+      statusLine: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '6px',
+        minHeight: '18px'
+      },
+      status: {
+        fontSize: '12px',
+        lineHeight: '18px',
+        color: 'var(--dsw-alias-label-caption, #81858C)'
+      },
+      statusError: {
+        color: 'var(--dsw-alias-state-error-primary, #F25A5A)'
       },
       retry: {
         padding: '0',
@@ -657,147 +609,43 @@ window.__ModuleLoader__.load({
         lineHeight: '18px',
         textDecoration: 'underline',
         cursor: 'pointer'
-      },
-      status: {
-        fontSize: '12px',
-        lineHeight: '18px',
-        color: 'var(--dsw-alias-label-caption, #81858C)',
-        minWidth: '36px'
-      },
-      statusError: {
-        color: 'var(--dsw-alias-state-error-primary, #F25A5A)'
       }
     }
 
+    const OVERRIDE_SOURCE = 'vscode-themes'
+
     function apply(ctx) {
       const theme = ctx.theme || ctx.get('theme')
-      if (!theme || typeof theme.register !== 'function') return
+      if (!theme) return
       const slots = ctx.slots || ctx.get('slots')
-
-      const disposeThemes = registerThemes(theme)
-      const current = theme.getTheme()
-      const baseline = current && BUILTIN.has(current.preference) ? current.preference : 'system'
-
-      const originalSetTheme = theme.setTheme
-      let canWrap = false
-      let lastIntent = null
+      const canOverride = typeof theme.overrideTokens === 'function'
+      if (!canOverride) console.warn('[vscode-themes] 当前主题服务不支持 token 覆盖')
+      let overrideDispose = null
       let saveSequence = 0
-      try {
-        theme.setTheme = function (id) {
-          lastIntent = id
-          return originalSetTheme.call(theme, id)
-        }
-        canWrap = true
-      } catch (error) {
-        canWrap = false
-      }
 
-      function applyTheme(id) {
-        lastIntent = id
+      function applyOverrides() {
+        if (!canOverride) return false
         try {
-          originalSetTheme.call(theme, id)
+          overrideDispose = theme.overrideTokens(OVERRIDE_SOURCE, buildOverrides(store.darkThemeId, store.lightThemeId))
+          return true
         } catch (error) {
-          console.warn('[vscode-themes] 主题切换失败：' + id, error)
+          console.warn('[vscode-themes] 应用主题失败', error)
+          return false
         }
       }
 
       function adoptPreference(preference) {
-        store.mode = preference ? preference.mode : 'manual'
-        store.themeId = preference ? preference.themeId : null
-        store.darkThemeId = preference ? preference.darkThemeId : DEFAULT_DARK
-        store.lightThemeId = preference ? preference.lightThemeId : DEFAULT_LIGHT
+        const next = preference || makePreference(DEFAULT_DARK, DEFAULT_LIGHT)
+        store.darkThemeId = next.darkThemeId
+        store.lightThemeId = next.lightThemeId
         store.saved = preference
         store.status = null
-        const target = resolvePreferenceTheme(preference, currentScheme())
-        store.desired = target
-        if (target) applyTheme(target)
-        return target
-      }
-
-      // 用户主动选回浅色 / 深色 / 跟随系统时，撤掉第三方主题并清空持久化偏好。
-      function settleBuiltin() {
-        if (!store.desired) return
-        saveSequence += 1
-        store.mode = 'manual'
-        store.themeId = null
-        store.desired = null
-        store.saved = null
-        store.status = null
-        writeCache(null)
+        applyOverrides()
         emit()
-        requestPreference(null).catch(function (error) {
-          console.warn('[vscode-themes] 清除主题偏好失败', error)
-        })
-      }
-
-      function onThemeChange() {
-        if (!store.desired) return
-        let preference = null
-        try {
-          const state = theme.getTheme()
-          preference = state && state.preference
-        } catch (error) {
-          return
-        }
-        if (!preference || preference === store.desired) return
-        if (!BUILTIN.has(preference)) return
-        if (lastIntent === preference) {
-          settleBuiltin()
-          return
-        }
-        // 设置作用域同步（如改字号）会把偏好重置成持久化的浅色 / 深色 / 跟随系统，这里重施当前主题。
-        if (!canWrap) return
-        if (store.mode === 'system') {
-          const target = resolvePreferenceTheme(currentPreference(), currentScheme())
-          if (target && target !== store.desired) {
-            store.desired = target
-            applyTheme(target)
-          } else {
-            applyTheme(store.desired)
-          }
-          return
-        }
-        applyTheme(store.desired)
-      }
-
-      let offChange = null
-      try {
-        offChange = ctx.on('theme/change', onThemeChange)
-      } catch (error) {
-        offChange = null
-      }
-
-      function onSystemSchemeChange() {
-        if (store.mode !== 'system') return
-        const target = resolvePreferenceTheme(currentPreference(), currentScheme())
-        if (!target || target === store.desired) return
-        store.desired = target
-        applyTheme(target)
-        emit()
-      }
-
-      let offMedia = null
-      try {
-        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-          const media = window.matchMedia('(prefers-color-scheme: dark)')
-          if (media && typeof media.addEventListener === 'function') {
-            media.addEventListener('change', onSystemSchemeChange)
-            offMedia = function () {
-              try { media.removeEventListener('change', onSystemSchemeChange) } catch (error) {}
-            }
-          } else if (media && typeof media.addListener === 'function') {
-            media.addListener(onSystemSchemeChange)
-            offMedia = function () {
-              try { media.removeListener(onSystemSchemeChange) } catch (error) {}
-            }
-          }
-        }
-      } catch (error) {
-        offMedia = null
       }
 
       const cached = readCache()
-      if (cached) adoptPreference(cached)
+      adoptPreference(cached || null)
 
       void (async function hydrate() {
         try {
@@ -818,21 +666,16 @@ window.__ModuleLoader__.load({
           if (hostPreference) {
             adoptPreference(hostPreference)
             writeCache(hostPreference)
-            emit()
             return
           }
           store.saved = null
           if (cached) {
-            // 宿主没有已保存偏好时，以宿主为准退回启动时的内置偏好。
-            store.mode = 'manual'
-            store.themeId = null
-            store.desired = null
+            store.darkThemeId = DEFAULT_DARK
+            store.lightThemeId = DEFAULT_LIGHT
             writeCache(null)
-            applyTheme(baseline)
-            emit()
-          } else {
-            emit()
+            applyOverrides()
           }
+          emit()
         } catch (error) {
           // 宿主路由不可用时保留本地预览，设置页仍可操作。
         }
@@ -857,38 +700,7 @@ window.__ModuleLoader__.load({
         })
       }
 
-      function setMode(nextMode) {
-        store.interacted = true
-        if (nextMode === 'system') {
-          const pair = pairForTheme(store.themeId || store.desired)
-          store.mode = 'system'
-          store.themeId = null
-          store.darkThemeId = pair.darkThemeId
-          store.lightThemeId = pair.lightThemeId
-          store.desired = resolvePreferenceTheme(currentPreference(), currentScheme())
-        } else {
-          const currentId = store.desired || store.darkThemeId
-          store.mode = 'manual'
-          store.themeId = currentId
-          store.desired = currentId
-        }
-        if (store.desired) applyTheme(store.desired)
-        emit()
-        persistPreference()
-      }
-
-      function selectTheme(id) {
-        if (!id || !THEME_MAP.has(id)) return
-        store.interacted = true
-        store.mode = 'manual'
-        store.themeId = id
-        store.desired = id
-        applyTheme(id)
-        emit()
-        persistPreference()
-      }
-
-      function selectPair(kind, id) {
+      function selectTheme(kind, id) {
         if (kind === 'dark') {
           if (!DARK_SET.has(id)) return
           store.darkThemeId = id
@@ -897,13 +709,7 @@ window.__ModuleLoader__.load({
           store.lightThemeId = id
         }
         store.interacted = true
-        if (store.mode === 'system') {
-          const target = resolvePreferenceTheme(currentPreference(), currentScheme())
-          if (target && target !== store.desired) {
-            store.desired = target
-            applyTheme(target)
-          }
-        }
+        applyOverrides()
         emit()
         persistPreference()
       }
@@ -914,82 +720,24 @@ window.__ModuleLoader__.load({
           return subscribe(function () { setState(snapshot()) })
         }, [])
 
-        const system = state.mode === 'system'
         const status = state.status
         let statusText = ''
         if (status === 'saving') statusText = '保存中…'
         else if (status === 'error') statusText = '保存失败'
-        else if (state.desired && state.saved && samePreference(state.saved, preferenceOfState(state))) statusText = '已保存'
-        else if (state.desired) statusText = '未保存'
+        else if (state.saved && samePreference(state.saved, preferenceOfState(state))) statusText = '已保存'
 
-        function toggleMode() {
-          setMode(system ? 'manual' : 'system')
-        }
-
-        function onChange(event) {
-          selectTheme(event && event.target ? event.target.value : '')
-        }
-
-        return h('div', { style: styles.row },
-          h('div', { style: styles.text },
-            h('div', { style: styles.title }, '配色')
-          ),
-          h('div', { style: styles.controls },
-            h('button', {
-              type: 'button',
-              role: 'switch',
-              'aria-checked': system,
-              'aria-label': '跟随系统主题',
-              title: system ? '关闭跟随系统' : '开启跟随系统，按系统深浅色切换',
-              onClick: toggleMode,
-              style: styles.switchTrack(system)
-            }, h('span', { style: styles.switchThumb(system) })),
-            h('span', { style: styles.switchLabel }, '跟随系统'),
-            system ? null : h('select', {
-              value: state.themeId || '',
-              onChange: onChange,
-              style: styles.select,
-              title: '选择主题',
-              'aria-label': '配色'
-            },
-              h('option', { value: '', disabled: true }, '选择主题…'),
-              h('optgroup', { label: '深色' }, DARK_THEMES.map(function (item) {
-                return h('option', { key: item.id, value: item.id }, item.name)
-              })),
-              h('optgroup', { label: '浅色' }, LIGHT_THEMES.map(function (item) {
-                return h('option', { key: item.id, value: item.id }, item.name)
-              }))
-            ),
-            statusText ? h('span', { style: status === 'error' ? Object.assign({}, styles.status, styles.statusError) : styles.status }, statusText) : null,
-            status === 'error' ? h('button', {
-              type: 'button',
-              onClick: persistPreference,
-              style: styles.retry
-            }, '重试') : null
-          )
-        )
-      }
-
-      function SystemRow() {
-        const [state, setState] = useState(snapshot())
-        useEffect(function () {
-          return subscribe(function () { setState(snapshot()) })
-        }, [])
-
-        const disabled = state.mode !== 'system'
         function pairSelect(kind, value, items) {
           const label = kind === 'dark' ? '深色' : '浅色'
           return h('label', { style: styles.pairLabel },
             h('span', { style: styles.pairLabelText }, label),
             h('select', {
               value: value,
-              disabled: disabled,
               onChange: function (event) {
-                selectPair(kind, event && event.target ? event.target.value : '')
+                selectTheme(kind, event && event.target ? event.target.value : '')
               },
-              style: Object.assign({}, styles.select, styles.pairSelect, disabled ? styles.selectDisabled : null),
-              title: kind === 'dark' ? '跟随系统时使用的深色主题' : '跟随系统时使用的浅色主题',
-              'aria-label': kind === 'dark' ? '系统深色主题' : '系统浅色主题'
+              style: styles.select,
+              title: label + '主题',
+              'aria-label': label + '主题'
             }, items.map(function (item) {
               return h('option', { key: item.id, value: item.id }, item.name)
             }))
@@ -998,7 +746,15 @@ window.__ModuleLoader__.load({
 
         return h('div', { style: styles.row },
           h('div', { style: styles.text },
-            h('div', { style: styles.title }, '跟随系统主题')
+            h('div', { style: styles.title }, '配色'),
+            statusText ? h('div', { style: styles.statusLine },
+              h('span', { style: status === 'error' ? Object.assign({}, styles.status, styles.statusError) : styles.status }, statusText),
+              status === 'error' ? h('button', {
+                type: 'button',
+                onClick: persistPreference,
+                style: styles.retry
+              }, '重试') : null
+            ) : null
           ),
           h('div', { style: styles.controls },
             pairSelect('dark', state.darkThemeId, DARK_THEMES),
@@ -1008,20 +764,16 @@ window.__ModuleLoader__.load({
       }
 
       const rowDisposers = []
-      const registerRow = function (id, order, component) {
-        try {
-          const off = slots.register({ name: SETTINGS_SLOT, id: id, order: order }, component)
-          if (typeof off === 'function') rowDisposers.push(off)
-        } catch (error) {
-          console.warn('[vscode-themes] 设置行注册失败：' + id, error)
-        }
-      }
-      const registerRows = function () {
-        registerRow(ROW_ID, ROW_ORDER, ThemeRow)
-        registerRow(ROW_ID + '-system', ROW_ORDER + 1, SystemRow)
-      }
       let offRows = null
       if (slots && typeof slots.register === 'function') {
+        const registerRows = function () {
+          try {
+            const off = slots.register({ name: SETTINGS_SLOT, id: ROW_ID, order: ROW_ORDER }, ThemeRow)
+            if (typeof off === 'function') rowDisposers.push(off)
+          } catch (error) {
+            console.warn('[vscode-themes] 设置行注册失败', error)
+          }
+        }
         try {
           if (typeof slots.inject === 'function') {
             offRows = slots.inject(SETTINGS_SLOT, registerRows)
@@ -1031,37 +783,22 @@ window.__ModuleLoader__.load({
         } catch (error) {
           console.warn('[vscode-themes] 设置行注册失败', error)
         }
-        if (typeof ctx.effect === 'function') {
-          ctx.effect(function () {
-            return function () {
-              if (typeof offRows === 'function') {
-                try { offRows() } catch (error) {}
-              }
-              for (const off of rowDisposers) {
-                try { off() } catch (error) {}
-              }
-            }
-          }, 'vscode-themes: settings rows')
-        }
       }
 
       if (typeof ctx.effect === 'function') {
         ctx.effect(function () {
           return function () {
-            if (canWrap) {
-              try { theme.setTheme = originalSetTheme } catch (error) {}
+            if (typeof overrideDispose === 'function') {
+              try { overrideDispose() } catch (error) {}
             }
-            if (typeof offChange === 'function') {
-              try { offChange() } catch (error) {}
-            } else if (offChange && typeof offChange.dispose === 'function') {
-              try { offChange.dispose() } catch (error) {}
+            if (typeof offRows === 'function') {
+              try { offRows() } catch (error) {}
             }
-            if (typeof offMedia === 'function') {
-              try { offMedia() } catch (error) {}
+            for (const off of rowDisposers) {
+              try { off() } catch (error) {}
             }
-            disposeThemes()
           }
-        }, 'vscode-themes: theme guard')
+        }, 'vscode-themes: lifecycle')
       }
     }
 
@@ -1087,8 +824,8 @@ window.__ModuleLoader__.load({
       samePreference: samePreference,
       currentPreference: currentPreference,
       preferenceOfState: preferenceOfState,
-      resolvePreferenceTheme: resolvePreferenceTheme,
-      pairForTheme: pairForTheme
+      pairForTheme: pairForTheme,
+      buildOverrides: buildOverrides
     }
     return exports
   }

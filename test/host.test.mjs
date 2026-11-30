@@ -56,10 +56,8 @@ function jsonHeaders(extra) {
   }, extra || {})
 }
 
-function manual(themeId, darkThemeId, lightThemeId) {
+function pair(darkThemeId, lightThemeId) {
   return {
-    mode: 'manual',
-    themeId: themeId,
     darkThemeId: darkThemeId || DEFAULT_DARK,
     lightThemeId: lightThemeId || DEFAULT_LIGHT
   }
@@ -75,59 +73,64 @@ test('normalizes and validates theme ids', function () {
   assert.equal(normalizeThemeId(42), undefined)
 })
 
-test('normalizes manual, system and partial preferences', function () {
-  const defaults = { darkThemeId: DEFAULT_DARK, lightThemeId: DEFAULT_LIGHT }
-  assert.deepEqual(normalizePreference({ themeId: 'nord' }), Object.assign(manual('nord'), defaults))
+test('normalizes paired and partial preferences', function () {
+  const defaults = pair()
+  assert.deepEqual(normalizePreference({ darkThemeId: 'nord' }), pair('nord'))
+  assert.deepEqual(normalizePreference({ lightThemeId: 'nord-light' }), pair(DEFAULT_DARK, 'nord-light'))
   assert.deepEqual(normalizePreference({
     mode: 'system', themeId: 'nord', darkThemeId: 'nord', lightThemeId: 'nord-light'
-  }), { mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light' })
-  assert.deepEqual(normalizePreference({ mode: 'system' }), Object.assign({ mode: 'system', themeId: null }, defaults))
-  assert.equal(normalizePreference({
-    mode: 'manual', themeId: 'nord', darkThemeId: 'Bad Id', lightThemeId: '../escape'
-  }), null)
-  assert.equal(normalizePreference({ mode: 'manual' }), null)
-  assert.equal(normalizePreference({ themeId: 'Bad Id' }), null)
+  }), pair('nord', 'nord-light'))
+  assert.deepEqual(normalizePreference({
+    mode: 'manual', themeId: 'nord', darkThemeId: 'nord', lightThemeId: 'nord-light'
+  }), pair('nord', 'nord-light'))
+  assert.equal(normalizePreference({ themeId: 'nord' }), null)
+  assert.equal(normalizePreference({ mode: 'system' }), null)
+  assert.equal(normalizePreference({ darkThemeId: 'Bad Id', lightThemeId: '../escape' }), null)
+  assert.equal(normalizePreference({ darkThemeId: 'nord', lightThemeId: 'Bad Id' }), null)
   assert.equal(normalizePreference(null), null)
   assert.equal(normalizePreference([]), null)
+  assert.deepEqual(normalizePreference({}), null)
 })
 
-test('persists manual, system and legacy preferences atomically', function () {
+test('persists paired preferences and clears explicitly', function () {
   const file = workspace()
   assert.equal(readPreference(file), null)
 
-  const manualPreference = manual('rose-pine-moon', 'rose-pine-moon', 'rose-pine-dawn')
-  assert.deepEqual(writePreference(manualPreference, file), manualPreference)
-  assert.deepEqual(readPreference(file), manualPreference)
+  const first = pair('rose-pine-moon', 'rose-pine-dawn')
+  assert.deepEqual(writePreference(first, file), first)
+  assert.deepEqual(readPreference(file), first)
   let stored = JSON.parse(readFileSync(file, 'utf8'))
-  assert.equal(stored.version, 2)
-  assert.equal(stored.mode, 'manual')
-  assert.equal(stored.themeId, 'rose-pine-moon')
+  assert.equal(stored.version, 3)
   assert.equal(stored.darkThemeId, 'rose-pine-moon')
   assert.equal(stored.lightThemeId, 'rose-pine-dawn')
+  assert.equal('mode' in stored, false)
+  assert.equal('themeId' in stored, false)
   assert.equal(typeof stored.updatedAt, 'string')
   assert.equal(Number.isNaN(Date.parse(stored.updatedAt)), false)
   assert.equal(existsSync(file + '.tmp'), false)
 
-  const systemPreference = { mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light' }
-  assert.deepEqual(writePreference(systemPreference, file), systemPreference)
-  assert.deepEqual(readPreference(file), systemPreference)
+  const second = pair('nord', 'nord-light')
+  assert.deepEqual(writePreference(second, file), second)
+  assert.deepEqual(readPreference(file), second)
 
-  const legacyPreference = manual('nord')
-  assert.deepEqual(writePreference('nord', file), legacyPreference)
-  assert.deepEqual(readPreference(file), legacyPreference)
+  writeFileSync(file, JSON.stringify({
+    version: 2, mode: 'system', themeId: null, darkThemeId: 'kanagawa-wave', lightThemeId: 'kanagawa-lotus'
+  }))
+  assert.deepEqual(readPreference(file), pair('kanagawa-wave', 'kanagawa-lotus'))
 
   writeFileSync(file, JSON.stringify({ version: 1, themeId: 'kanagawa-wave' }))
-  assert.deepEqual(readPreference(file), manual('kanagawa-wave'))
+  assert.equal(readPreference(file), null)
 
   assert.equal(writePreference(null, file), null)
   assert.equal(readPreference(file), null)
   stored = JSON.parse(readFileSync(file, 'utf8'))
-  assert.equal(stored.version, 2)
-  assert.equal(stored.mode, 'manual')
-  assert.equal(stored.themeId, null)
+  assert.equal(stored.version, 3)
+  assert.equal(stored.darkThemeId, null)
+  assert.equal(stored.lightThemeId, null)
+  assert.equal(stored.cleared, true)
 })
 
-test('serves health and preference v2 over the prefix route', async function () {
+test('serves health and paired preference over the prefix route', async function () {
   const file = workspace()
   const handler = createHandler({ file })
 
@@ -143,7 +146,7 @@ test('serves health and preference v2 over the prefix route', async function () 
   assert.equal(empty.status, 200)
   assert.deepEqual(JSON.parse(empty.body), { ok: true, preference: null })
 
-  const savedPreference = manual('kanagawa-wave', 'kanagawa-wave', 'kanagawa-lotus')
+  const savedPreference = pair('kanagawa-wave', 'kanagawa-lotus')
   const saved = await call(handler, {
     method: 'POST',
     headers: jsonHeaders(),
@@ -153,22 +156,13 @@ test('serves health and preference v2 over the prefix route', async function () 
   assert.deepEqual(JSON.parse(saved.body), { ok: true, preference: savedPreference })
   assert.deepEqual(readPreference(file), savedPreference)
 
-  const legacy = await call(handler, {
+  const flat = await call(handler, {
     method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify({ themeId: 'nord' })
+    body: JSON.stringify(pair('nord', 'nord-light'))
   })
-  assert.equal(legacy.status, 200)
-  assert.deepEqual(JSON.parse(legacy.body).preference, manual('nord'))
-
-  const systemPreference = { mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light' }
-  const system = await call(handler, {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify(systemPreference)
-  })
-  assert.equal(system.status, 200)
-  assert.deepEqual(JSON.parse(system.body).preference, systemPreference)
+  assert.equal(flat.status, 200)
+  assert.deepEqual(JSON.parse(flat.body).preference, pair('nord', 'nord-light'))
 
   const cleared = await call(handler, {
     method: 'POST',
@@ -195,14 +189,14 @@ test('rejects cross-site writes and invalid preferences', async function () {
   const crossSite = await call(handler, {
     method: 'POST',
     headers: jsonHeaders({ origin: 'https://evil.example' }),
-    body: JSON.stringify({ themeId: 'nord' })
+    body: JSON.stringify(pair('nord', 'nord-light'))
   })
   assert.equal(crossSite.status, 403)
 
   const invalid = await call(handler, {
     method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify({ themeId: '../escape' })
+    body: JSON.stringify({ darkThemeId: '../escape', lightThemeId: 'nord-light' })
   })
   assert.equal(invalid.status, 400)
 
@@ -213,17 +207,24 @@ test('rejects cross-site writes and invalid preferences', async function () {
   })
   assert.equal(missing.status, 400)
 
+  const legacySingle = await call(handler, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ themeId: 'nord' })
+  })
+  assert.equal(legacySingle.status, 400)
+
   const badMode = await call(handler, {
     method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify({ mode: 'weird', themeId: 'nord' })
+    body: JSON.stringify({ mode: 'weird', darkThemeId: 'nord', lightThemeId: 'nord-light' })
   })
   assert.equal(badMode.status, 400)
 
   const badPair = await call(handler, {
     method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify({ mode: 'manual', themeId: 'nord', darkThemeId: 'Bad Id', lightThemeId: 'nord-light' })
+    body: JSON.stringify({ darkThemeId: 'Bad Id', lightThemeId: 'nord-light' })
   })
   assert.equal(badPair.status, 400)
 
@@ -251,7 +252,7 @@ test('rejects cross-site writes and invalid preferences', async function () {
   const tooLarge = await call(handler, {
     method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify({ themeId: 'nord', padding: 'x'.repeat(9000) })
+    body: JSON.stringify({ darkThemeId: 'nord', lightThemeId: 'nord-light', padding: 'x'.repeat(9000) })
   })
   assert.equal(tooLarge.status, 413)
 

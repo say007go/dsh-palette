@@ -88,27 +88,36 @@ test('pairs every theme with an opposite-scheme companion', function () {
   })
 })
 
-test('normalizes preferences and resolves the active scheme', function () {
+test('normalizes paired preferences and legacy single themes', function () {
   const internals = client.__internals
   const defaults = { darkThemeId: internals.DEFAULT_DARK, lightThemeId: internals.DEFAULT_LIGHT }
   assert.equal(internals.normalizePreference(null), null)
   assert.equal(internals.normalizePreference('nord'), null)
-  assert.deepEqual(internals.normalizePreference({ themeId: 'nord' }), Object.assign({ mode: 'manual', themeId: 'nord' }, defaults))
-  assert.deepEqual(internals.normalizePreference({ mode: 'system', themeId: 'nord' }), Object.assign({ mode: 'system', themeId: null }, defaults))
-  assert.deepEqual(internals.normalizePreference({
-    mode: 'system', themeId: 'nord', darkThemeId: 'nord', lightThemeId: 'nord-light'
-  }), { mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light' })
-  assert.deepEqual(internals.normalizePreference({
-    mode: 'manual', themeId: 'nord', darkThemeId: 'Bad Id', lightThemeId: '../escape'
-  }), Object.assign({ mode: 'manual', themeId: 'nord' }, defaults))
-  assert.equal(internals.normalizePreference({ mode: 'manual' }), null)
-  const preference = { mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light' }
-  assert.equal(internals.resolvePreferenceTheme(preference, 'dark'), 'nord')
-  assert.equal(internals.resolvePreferenceTheme(preference, 'light'), 'nord-light')
-  assert.equal(internals.resolvePreferenceTheme({ mode: 'manual', themeId: 'nord', darkThemeId: 'nord', lightThemeId: 'nord-light' }, 'light'), 'nord')
-  assert.equal(internals.resolvePreferenceTheme(null, 'dark'), null)
-  assert.equal(internals.samePreference(preference, Object.assign({}, preference)), true)
-  assert.equal(internals.samePreference(preference, Object.assign({}, preference, { mode: 'manual' })), false)
+  assert.deepEqual(internals.normalizePreference({ themeId: 'nord' }), {
+    darkThemeId: 'nord', lightThemeId: 'nord-light'
+  })
+  assert.deepEqual(internals.normalizePreference({ mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light' }), {
+    darkThemeId: 'nord', lightThemeId: 'nord-light'
+  })
+  assert.deepEqual(internals.normalizePreference({ darkThemeId: 'nord' }), {
+    darkThemeId: 'nord', lightThemeId: internals.DEFAULT_LIGHT
+  })
+  assert.deepEqual(internals.normalizePreference({ lightThemeId: 'nord-light' }), {
+    darkThemeId: internals.DEFAULT_DARK, lightThemeId: 'nord-light'
+  })
+  assert.equal(internals.normalizePreference({ darkThemeId: 'Bad Id', lightThemeId: '../escape' }), null)
+  assert.deepEqual(internals.normalizePreference({ darkThemeId: 'nord', lightThemeId: 'Bad Id' }), {
+    darkThemeId: 'nord', lightThemeId: internals.DEFAULT_LIGHT
+  })
+  assert.deepEqual(internals.makePreference('nord', 'nord-light'), {
+    darkThemeId: 'nord', lightThemeId: 'nord-light'
+  })
+  assert.deepEqual(internals.makePreference('nope', 'nope'), defaults)
+  assert.equal(internals.samePreference(defaults, Object.assign({}, defaults)), true)
+  assert.equal(internals.samePreference(defaults, { darkThemeId: 'nord', lightThemeId: internals.DEFAULT_LIGHT }), false)
+  assert.deepEqual(internals.preferenceOfState({ darkThemeId: 'nord', lightThemeId: 'nord-light' }), {
+    darkThemeId: 'nord', lightThemeId: 'nord-light'
+  })
 })
 
 test('every theme derives the same complete, resolvable token set', function () {
@@ -137,6 +146,23 @@ test('every theme derives the same complete, resolvable token set', function () 
   }
 })
 
+test('builds light and dark override pairs for every token', function () {
+  const internals = client.__internals
+  const overrides = internals.buildOverrides('solarized-dark', 'solarized-light')
+  const darkTokens = internals.buildTokens(internals.THEME_MAP.get('solarized-dark'))
+  const lightTokens = internals.buildTokens(internals.THEME_MAP.get('solarized-light'))
+  assert.deepEqual(Object.keys(overrides).sort(), Object.keys(darkTokens).sort())
+  for (const [name, pair] of Object.entries(overrides)) {
+    assert.equal(pair.dark, darkTokens[name], name + ' dark value')
+    assert.equal(pair.light, lightTokens[name], name + ' light value')
+  }
+  assert.equal(overrides['--dsw-alias-bg-base'].dark, '#002B36')
+  assert.equal(overrides['--dsw-alias-bg-base'].light, '#FDF6E3')
+  const fallback = internals.buildOverrides('unknown', 'unknown')
+  assert.equal(fallback['--dsw-alias-bg-base'].dark, internals.buildTokens(internals.THEME_MAP.get(internals.DEFAULT_DARK))['--dsw-alias-bg-base'])
+  assert.equal(fallback['--dsw-alias-bg-base'].light, internals.buildTokens(internals.THEME_MAP.get(internals.DEFAULT_LIGHT))['--dsw-alias-bg-base'])
+})
+
 test('body and secondary text stay readable for dark and light themes', function () {
   const internals = client.__internals
   for (const theme of internals.THEMES) {
@@ -157,21 +183,10 @@ test('hex helpers and endpoint behave', function () {
   assert.equal(internals.endpoint('api/preference'), '/vscode-themes/api/preference')
 })
 
-test('settings rows render and switching saves immediately', async function () {
+test('one paired row applies overrides and saves immediately', async function () {
   const originalFetch = globalThis.fetch
-  const originalMatchMedia = globalThis.window.matchMedia
   const calls = []
-  let isDark = true
-  let mediaListener = null
-  const media = {
-    get matches() { return isDark },
-    addEventListener(name, listener) {
-      assert.equal(name, 'change')
-      mediaListener = listener
-    },
-    removeEventListener() {}
-  }
-  globalThis.window.matchMedia = function () { return media }
+  const hostPair = { darkThemeId: 'solarized-dark', lightThemeId: 'solarized-light' }
   globalThis.fetch = async function (url, options) {
     const method = options && options.method ? options.method : 'GET'
     const body = options && options.body ? options.body : null
@@ -180,20 +195,19 @@ test('settings rows render and switching saves immediately', async function () {
       const preference = JSON.parse(body)
       return { ok: true, status: 200, json: async function () { return { ok: true, preference: preference } } }
     }
-    return { ok: true, status: 200, json: async function () { return { ok: true, preference: null } } }
+    return { ok: true, status: 200, json: async function () { return { ok: true, preference: hostPair } } }
   }
   try {
-    const registered = []
-    const rows = new Map()
+    const overrides = []
+    let disposed = false
     const theme = {
-      last: null,
-      register(definitionValue) {
-        registered.push(definitionValue)
-        return function () {}
-      },
-      getTheme() { return { preference: 'dark' } },
-      setTheme(id) { this.last = id }
+      overrideTokens(sourceName, tokens) {
+        overrides.push({ source: sourceName, tokens: tokens })
+        return function () { disposed = true }
+      }
     }
+    const rows = new Map()
+    const effects = []
     const slots = {
       inject(name, callback) {
         assert.equal(name, 'settings.general.item')
@@ -208,85 +222,61 @@ test('settings rows render and switching saves immediately', async function () {
     client.apply({
       theme: theme,
       slots: slots,
-      on() { return function () {} },
-      effect() {}
+      effect(callback) { effects.push(callback) }
     })
 
-    assert.equal(rows.size, 2)
+    assert.equal(rows.size, 1)
     assert.equal(typeof rows.get('vscode-themes'), 'function')
-    assert.equal(typeof rows.get('vscode-themes-system'), 'function')
-    assert.equal(registered.length, 29)
-    assert.equal(registered.filter(function (item) { return item.colorScheme === 'dark' }).length, 17)
-    assert.equal(registered.filter(function (item) { return item.colorScheme === 'light' }).length, 12)
+    await flush()
+
+    assert.equal(overrides.length, 2)
+    assert.equal(overrides[0].source, 'vscode-themes')
+    const defaultDark = client.__internals.buildTokens(client.__internals.THEME_MAP.get(client.__internals.DEFAULT_DARK))
+    assert.equal(overrides[0].tokens['--dsw-alias-bg-base'].dark, defaultDark['--dsw-alias-bg-base'])
+    const hostDark = client.__internals.buildTokens(client.__internals.THEME_MAP.get('solarized-dark'))
+    const hostLight = client.__internals.buildTokens(client.__internals.THEME_MAP.get('solarized-light'))
+    assert.equal(overrides[1].tokens['--dsw-alias-bg-base'].dark, hostDark['--dsw-alias-bg-base'])
+    assert.equal(overrides[1].tokens['--dsw-alias-bg-base'].light, hostLight['--dsw-alias-bg-base'])
 
     let tree = rows.get('vscode-themes')()
     assert.equal(tree.type, 'div')
     assert.ok(textOf(tree).indexOf('配色') >= 0)
     let controls = tree.children[1]
-    let toggle = controls.children[0]
-    assert.equal(toggle.props.role, 'switch')
-    assert.equal(toggle.props['aria-checked'], false)
-    let select = controls.children.find(function (child) { return child && child.type === 'select' })
-    assert.ok(select, 'no theme select rendered')
-    assert.equal(select.props.value, '')
-    assert.equal(select.children.length, 3)
-    assert.equal(controls.children.some(function (child) { return child && child.type === 'button' && textOf(child) === '保存' }), false, 'save button should not always be visible')
-
-    let systemTree = rows.get('vscode-themes-system')()
-    let labels = systemTree.children[1].children.filter(function (child) { return child && child.type === 'label' })
+    let labels = controls.children.filter(function (child) { return child && child.type === 'label' })
     assert.equal(labels.length, 2)
-    assert.equal(labels[0].children[1].props.value, 'tokyo-night-storm')
-    assert.equal(labels[1].children[1].props.value, 'tokyo-night-day')
-    assert.equal(labels[0].children[1].props.disabled, true)
+    let darkSelect = labels[0].children[1]
+    let lightSelect = labels[1].children[1]
+    assert.equal(darkSelect.props.value, 'solarized-dark')
+    assert.equal(lightSelect.props.value, 'solarized-light')
+    assert.equal(controls.children.some(function (child) { return child && child.props && child.props.role === 'switch' }), false)
+    assert.equal(controls.children.some(function (child) { return child && child.type === 'button' }), false)
 
-    select.props.onChange({ target: { value: 'nord' } })
+    darkSelect.props.onChange({ target: { value: 'nord' } })
     await flush()
-    assert.equal(theme.last, 'nord')
     let posts = calls.filter(function (call) { return call.method === 'POST' })
     assert.equal(posts.length, 1)
-    assert.deepEqual(JSON.parse(posts[0].body), {
-      mode: 'manual', themeId: 'nord', darkThemeId: 'tokyo-night-storm', lightThemeId: 'tokyo-night-day'
-    })
-
+    assert.deepEqual(JSON.parse(posts[0].body), { darkThemeId: 'nord', lightThemeId: 'solarized-light' })
     tree = rows.get('vscode-themes')()
-    toggle = tree.children[1].children[0]
-    toggle.props.onClick()
+    controls = tree.children[1]
+    labels = controls.children.filter(function (child) { return child && child.type === 'label' })
+    assert.equal(labels[0].children[1].props.value, 'nord')
+    assert.match(textOf(tree), /已保存/)
+
+    lightSelect = labels[1].children[1]
+    lightSelect.props.onChange({ target: { value: 'nord-light' } })
     await flush()
-    assert.equal(theme.last, 'nord')
     posts = calls.filter(function (call) { return call.method === 'POST' })
     assert.equal(posts.length, 2)
-    assert.deepEqual(JSON.parse(posts[1].body), {
-      mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'nord-light'
-    })
-
+    assert.deepEqual(JSON.parse(posts[1].body), { darkThemeId: 'nord', lightThemeId: 'nord-light' })
     tree = rows.get('vscode-themes')()
-    assert.equal(tree.children[1].children[0].props['aria-checked'], true)
-    assert.equal(tree.children[1].children.some(function (child) { return child && child.type === 'select' }), false)
+    assert.match(textOf(tree), /已保存/)
 
-    systemTree = rows.get('vscode-themes-system')()
-    labels = systemTree.children[1].children.filter(function (child) { return child && child.type === 'label' })
-    assert.equal(labels[0].children[1].props.value, 'nord')
-    assert.equal(labels[1].children[1].props.value, 'nord-light')
-    assert.equal(labels[0].children[1].props.disabled, false)
-
-    labels[1].children[1].props.onChange({ target: { value: 'solarized-light' } })
-    await flush()
-    posts = calls.filter(function (call) { return call.method === 'POST' })
-    assert.equal(posts.length, 3)
-    assert.deepEqual(JSON.parse(posts[2].body), {
-      mode: 'system', themeId: null, darkThemeId: 'nord', lightThemeId: 'solarized-light'
-    })
-
-    isDark = false
-    assert.equal(typeof mediaListener, 'function')
-    mediaListener()
-    assert.equal(theme.last, 'solarized-light')
-    isDark = true
-    mediaListener()
-    assert.equal(theme.last, 'nord')
+    for (const effect of effects) {
+      const dispose = effect()
+      if (typeof dispose === 'function') dispose()
+    }
+    assert.equal(disposed, true)
   } finally {
     globalThis.fetch = originalFetch
-    if (originalMatchMedia === undefined) delete globalThis.window.matchMedia
-    else globalThis.window.matchMedia = originalMatchMedia
   }
 })

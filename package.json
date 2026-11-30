@@ -1,7 +1,7 @@
 {
   "name": "dsh-vscode-themes",
-  "version": "0.1.0",
-  "description": "DSH 主题切换插件：17 款 VS Code 精选低饱和深色主题，选中即时生效，保存后自动记忆。",
+  "version": "0.2.0",
+  "description": "DSH 配色插件：29 款 VS Code 精选低饱和主题（17 深色 + 12 浅色），深/浅双主题随外观自动采用，选中即时生效并自动保存。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -20,7 +20,8 @@
     "dsh",
     "theme",
     "vscode",
-    "dark"
+    "dark",
+    "light"
   ],
   "license": "MIT",
   "engines": {
