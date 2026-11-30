@@ -41,7 +41,10 @@ const EXPECTED_DARK_NAMES = [
   'Tokyo Night Night', 'Tokyo Night Storm', 'Vitesse Dark',
   'Andromeda', 'Aura', 'Cobalt2', 'Darcula', 'Monokai', 'Poimandres',
   'Shades of Purple', "SynthWave '84"
-]
+].concat([
+  'Tomorrow Night', 'Oceanic Next', 'Seoul256', 'Iceberg Dark', 'Base16 Default Dark',
+  'Atelier Dune Dark', 'Atelier Lakeside Dark', 'Atelier Seaside Dark', 'Grayscale Dark'
+])
 const EXPECTED_LIGHT_NAMES = [
   'Alucard', 'Ayu Light', 'Catppuccin Latte', 'Everforest Light', 'GitHub Light',
   'GitHub Light High Contrast', 'Gruvbox Light', 'Kanagawa Lotus', 'Material Lighter',
@@ -49,7 +52,10 @@ const EXPECTED_LIGHT_NAMES = [
   'Tokyo Night Day', 'Vitesse Light',
   'Bluloco Light', 'Fleet Light', 'Min Light', 'PaperColor Light',
   'Quiet Light', 'Snazzy Light', 'Visual Studio Light', 'Xcode Light'
-]
+].concat([
+  'Tomorrow', 'Oceanic Next Light', 'Seoul256 Light', 'Iceberg Light', 'Base16 Default Light',
+  'Atelier Dune Light', 'Atelier Lakeside Light', 'Atelier Seaside Light', 'Grayscale Light'
+])
 
 function textOf(node) {
   if (node === null || node === undefined || typeof node === 'boolean') return ''
@@ -73,11 +79,11 @@ test('module id matches the package id', function () {
   assert.deepEqual(client.inject, ['theme', 'slots'])
 })
 
-test('ships 31 dark and 24 light VS Code themes in display order', function () {
+test('ships 40 dark and 33 light editor themes in display order', function () {
   const internals = client.__internals
-  assert.equal(internals.DARK_THEMES.length, 31)
-  assert.equal(internals.LIGHT_THEMES.length, 24)
-  assert.equal(internals.THEMES.length, 55)
+  assert.equal(internals.DARK_THEMES.length, 40)
+  assert.equal(internals.LIGHT_THEMES.length, 33)
+  assert.equal(internals.THEMES.length, 73)
   assert.deepEqual(internals.DARK_THEMES.map(function (theme) { return theme.name }), EXPECTED_DARK_NAMES)
   assert.deepEqual(internals.LIGHT_THEMES.map(function (theme) { return theme.name }), EXPECTED_LIGHT_NAMES)
   for (const theme of internals.DARK_THEMES) assert.equal(theme.scheme, 'dark')
@@ -114,6 +120,8 @@ test('pairs every theme with an opposite-scheme companion', function () {
   assert.deepEqual(internals.pairForTheme('cobalt2'), { darkThemeId: 'cobalt2', lightThemeId: 'quiet-light' })
   assert.deepEqual(internals.pairForTheme('synthwave-84'), { darkThemeId: 'synthwave-84', lightThemeId: 'snazzy-light' })
   assert.deepEqual(internals.pairForTheme('fleet-light'), { darkThemeId: 'darcula', lightThemeId: 'fleet-light' })
+  assert.deepEqual(internals.pairForTheme('tomorrow-night'), { darkThemeId: 'tomorrow-night', lightThemeId: 'tomorrow' })
+  assert.deepEqual(internals.pairForTheme('grayscale-light'), { darkThemeId: 'grayscale-dark', lightThemeId: 'grayscale-light' })
   assert.deepEqual(internals.pairForTheme('unknown'), {
     darkThemeId: internals.DEFAULT_DARK,
     lightThemeId: internals.DEFAULT_LIGHT

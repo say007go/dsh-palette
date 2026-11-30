@@ -1,12 +1,12 @@
 # dsh-palette
 
-DSH 配色插件：内置 55 款精选主题（31 款深色 + 24 款浅色），主题取自 VS Code 社区常用配色与经典编辑器配色，覆盖经典、暖色、冷色、极简、高对比与复古风格。设置页同时保留“深色”“浅色”两个主题选择；界面当前处于哪种外观，就自动采用对应的一套。切换 DSH 原生外观或系统深浅色时自动跟随，不需要保存，也不需要重启 DSH。
+DSH 配色插件：内置 73 款精选主题（40 款深色 + 33 款浅色），主题取自 VS Code 社区、Base16 与经典编辑器配色，覆盖经典、暖色、冷色、极简、高对比、复古与中性风格。设置页同时保留“深色”“浅色”两个主题选择；界面当前处于哪种外观，就自动采用对应的一套。切换 DSH 原生外观或系统深浅色时自动跟随，不需要保存，也不需要重启 DSH。
 
-当前版本：0.5.0。源码仓库：<https://github.com/say007go/dsh-palette>。
+当前版本：0.6.0。源码仓库：<https://github.com/say007go/dsh-palette>。
 
 ## 功能
 
-- 31 款深色、24 款浅色，共 55 款主题。
+- 40 款深色、33 款浅色，共 73 款主题。
 - 在“设置 → 通用 → 配色”中一行完成两套外观的主题选择。
 - 选择立即应用，并在后台自动保存；保存失败时行内出现“重试”。
 - 深色与浅色各自持久化，互不覆盖。
@@ -15,9 +15,9 @@ DSH 配色插件：内置 55 款精选主题（31 款深色 + 24 款浅色），
 
 ## 主题
 
-深色（31）：Ayu Dark、Ayu Mirage、Catppuccin Mocha、Dracula、Everforest Dark、GitHub Dark、GitHub Dark Dimmed、GitHub Dark High Contrast、Gruvbox Dark Soft、Horizon、Kanagawa Dragon、Kanagawa Wave、Material Palenight、Night Owl、Nord、One Dark Pro、Rosé Pine、Rosé Pine Moon、Solarized Dark、Tokyo Night Moon、Tokyo Night Night、Tokyo Night Storm、Vitesse Dark、Andromeda、Aura、Cobalt2、Darcula、Monokai、Poimandres、Shades of Purple、SynthWave '84。
+深色（40）：Ayu Dark、Ayu Mirage、Catppuccin Mocha、Dracula、Everforest Dark、GitHub Dark、GitHub Dark Dimmed、GitHub Dark High Contrast、Gruvbox Dark Soft、Horizon、Kanagawa Dragon、Kanagawa Wave、Material Palenight、Night Owl、Nord、One Dark Pro、Rosé Pine、Rosé Pine Moon、Solarized Dark、Tokyo Night Moon、Tokyo Night Night、Tokyo Night Storm、Vitesse Dark、Andromeda、Aura、Cobalt2、Darcula、Monokai、Poimandres、Shades of Purple、SynthWave '84、Tomorrow Night、Oceanic Next、Seoul256、Iceberg Dark、Base16 Default Dark、Atelier Dune Dark、Atelier Lakeside Dark、Atelier Seaside Dark、Grayscale Dark。
 
-浅色（24）：Alucard、Ayu Light、Catppuccin Latte、Everforest Light、GitHub Light、GitHub Light High Contrast、Gruvbox Light、Kanagawa Lotus、Material Lighter、Night Owl Light、Nord Light、One Light、Rosé Pine Dawn、Solarized Light、Tokyo Night Day、Vitesse Light、Bluloco Light、Fleet Light、Min Light、PaperColor Light、Quiet Light、Snazzy Light、Visual Studio Light、Xcode Light。
+浅色（33）：Alucard、Ayu Light、Catppuccin Latte、Everforest Light、GitHub Light、GitHub Light High Contrast、Gruvbox Light、Kanagawa Lotus、Material Lighter、Night Owl Light、Nord Light、One Light、Rosé Pine Dawn、Solarized Light、Tokyo Night Day、Vitesse Light、Bluloco Light、Fleet Light、Min Light、PaperColor Light、Quiet Light、Snazzy Light、Visual Studio Light、Xcode Light、Tomorrow、Oceanic Next Light、Seoul256 Light、Iceberg Light、Base16 Default Light、Atelier Dune Light、Atelier Lakeside Light、Atelier Seaside Light、Grayscale Light。
 
 ## 安装
 
@@ -95,7 +95,7 @@ dsh-palette/
   package.json            插件清单与 exports
   cordis.patch.yml        bundle patch，向宿主插件图插入 dsh-palette
   lib/index.js            宿主半边：偏好文件与 HTTP 路由
-  client/client.js        浏览器半边：55 套主题、token、override、设置行
+  client/client.js        浏览器半边：73 套主题、token、override、设置行
   test/client.test.mjs    客户端测试（11 个用例）
   test/host.test.mjs      宿主路由与偏好读写测试（7 个用例）
   README.md               本文件
