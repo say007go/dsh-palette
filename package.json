@@ -29,6 +29,14 @@
   ],
   "license": "MIT",
   "author": "say007go <say007go@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/say007go/dsh-palette.git"
+  },
+  "homepage": "https://github.com/say007go/dsh-palette#readme",
+  "bugs": {
+    "url": "https://github.com/say007go/dsh-palette/issues"
+  },
   "engines": {
     "node": ">=18.0.0"
   },
