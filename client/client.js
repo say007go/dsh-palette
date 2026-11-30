@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const CACHE_KEY = 'dsh.palette.preference'
     const LEGACY_CACHE_KEY = 'dsh.vscode-themes.preference'
 
-    // VS Code 市场、Base16、Nightfox、经典编辑器与 Neovim 社区主题：57 款深色 + 48 款浅色；深色按经典、高饱和、柔和、复古分组，浅色按经典、暖色、柔和、复古分组。
+    // VS Code 社区、Base16、Nightfox、经典编辑器与 Neovim 社区主题：57 款深色 + 48 款浅色；深色按经典、高饱和、柔和、复古分组，浅色按经典、暖色、柔和、复古分组。
     const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
