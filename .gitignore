@@ -4,6 +4,3 @@ coverage/
 .DS_Store
 Thumbs.db
 *.tmp
-
-# 仅本地交接文档，不随仓库发布
-HANDOFF.md

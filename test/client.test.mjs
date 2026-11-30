@@ -257,7 +257,7 @@ test('hex helpers, endpoints, and null preferences behave', function () {
   assert.equal(internals.endpoint('api/preference'), '/dsh-palette/api/preference')
   assert.equal(internals.normalizePreference({ darkThemeId: null, lightThemeId: null }), null)
   const original = globalThis.document
-  globalThis.document = { baseURI: 'http://127.0.0.1:3000/app/index.html' }
+  globalThis.document = { baseURI: 'http://localhost/app/index.html' }
   try {
     assert.equal(internals.endpoint('api/preference'), '/dsh-palette/api/preference')
     assert.equal(internals.endpoint('/api/health'), '/dsh-palette/api/health')

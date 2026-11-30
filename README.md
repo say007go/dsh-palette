@@ -31,7 +31,7 @@ cd dsh-palette
 dsh plugin --profile desktop add "link:/absolute/path/to/dsh-palette"
 ~~~
 
-link: 后面请换成实际绝对路径（Windows 用正斜杠也可以，例如 D:/path/to/dsh-palette）。
+link: 后面请换成实际绝对路径（Windows 下正斜杠、反斜杠均可）。
 
 ### 关于 npm
 
@@ -52,7 +52,6 @@ dsh-palette 在 npm registry 上已被其他包占用，因此本仓库不使用
 - profile：把依赖和 dsh.profile.bundles 中的 dsh-vscode-themes 替换为 dsh-palette；旧的 link 路径若仍指向旧目录，也要同步改成新目录。
 - 旧版和新版不要同时登记，否则两个客户端模块会同时注册设置行和 token 覆盖。
 
-本机当前开发目录仍叫 dsh-palette，这是为了避免在 DSH 运行时移动正在被插件图加载的目录；包名、插件 id 和 GitHub 仓库名已经是 dsh-palette。关闭 DSH 后可以把目录重命名为 dsh-palette，再同步 profile 中的 link 路径。
 
 ## 使用
 
