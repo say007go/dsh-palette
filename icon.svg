@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="dsh-vscode-themes">
+  <defs>
+    <clipPath id="panel">
+      <rect x="10" y="10" width="108" height="108" rx="24"/>
+    </clipPath>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22252E"/>
+      <stop offset="1" stop-color="#14161C"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F7F8FA"/>
+      <stop offset="1" stop-color="#D9DEE7"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect x="10" y="10" width="54" height="108" fill="url(#dark)"/>
+    <rect x="64" y="10" width="54" height="108" fill="url(#light)"/>
+    <circle cx="37" cy="44" r="9" fill="#88C0D0"/>
+    <circle cx="37" cy="64" r="9" fill="#A3BE8C"/>
+    <circle cx="37" cy="84" r="9" fill="#BF616A"/>
+    <circle cx="91" cy="44" r="9" fill="#5E81AC"/>
+    <circle cx="91" cy="64" r="9" fill="#A3BE8C"/>
+    <circle cx="91" cy="84" r="9" fill="#BF616A"/>
+  </g>
+  <rect x="10" y="10" width="108" height="108" rx="24" fill="none" stroke="#8B93A1" stroke-opacity=".35"/>
+  <path d="M64 10v108" stroke="#8B93A1" stroke-opacity=".5"/>
+</svg>

@@ -10,9 +10,8 @@ window.__ModuleLoader__.load({
     const ROW_ID = 'vscode-themes'
     const ROW_ORDER = 12
     const CACHE_KEY = 'dsh.vscode-themes.preference'
-    const BUILTIN = new Set(['light', 'dark', 'system'])
 
-    // VS Code 市场精选的低饱和深色主题；浅色主题随后补充。
+    // VS Code 市场精选的低饱和主题：17 款深色 + 12 款浅色。
     const DARK_THEMES = [
       { id: 'ayu-dark', name: 'Ayu Dark', bg: '#0B0E14', bg1: '#0D1017', bg2: '#1B1F29', fg: '#BFBDB6', muted: '#565B66', accent: '#E6B450', red: '#F07178', green: '#AAD94C', yellow: '#E6B450', purple: '#D2A6FF' },
       { id: 'ayu-mirage', name: 'Ayu Mirage', bg: '#1F2430', bg1: '#171B24', bg2: '#2D3441', fg: '#CCCAC2', muted: '#707A8C', accent: '#FFCC66', red: '#F28779', green: '#BAE67E', yellow: '#FFCC66', purple: '#D2A6FF' },
@@ -150,8 +149,28 @@ window.__ModuleLoader__.load({
       return (light + 0.05) / (dark + 0.05)
     }
 
+    function readable(color, surfaces, minimum) {
+      const list = Array.isArray(surfaces) ? surfaces : [surfaces]
+      const minimumRatio = typeof minimum === 'number' ? minimum : 4.5
+      const target = luminance(list[0]) > 0.5 ? '#000000' : '#FFFFFF'
+      for (let step = 0; step <= 1.0001; step += 0.04) {
+        const candidate = mix(color, target, Math.min(1, step))
+        let passing = true
+        for (const surface of list) {
+          if (contrast(candidate, surface) < minimumRatio) {
+            passing = false
+            break
+          }
+        }
+        if (passing) return candidate
+      }
+      return target
+    }
+
     function onColor(hex) {
-      return luminance(hex) > 0.5 ? '#14161C' : '#F8FAFC'
+      const white = contrast('#FFFFFF', hex)
+      const black = contrast('#000000', hex)
+      return white >= black ? '#FFFFFF' : '#000000'
     }
 
     // 只维护每套主题的 11 个基础色，其余 token 由这里按比例派生，保证不同主题观感一致。
@@ -167,10 +186,20 @@ window.__ModuleLoader__.load({
       const yellow = palette.yellow
       const purple = palette.purple
       const lightSurface = luminance(bg) > 0.5
-      const secondary = mix(fg, bg, lightSurface ? 0.12 : 0.2)
-      const tertiary = mix(fg, bg, lightSurface ? 0.3 : 0.36)
-      const caption = mix(fg, bg, lightSurface ? 0.46 : 0.52)
-      const dimmed = mix(fg, bg, lightSurface ? 0.66 : 0.7)
+      const surfaces = [bg, bg1, bg2]
+      const primaryText = readable(fg, surfaces, 4.5)
+      const secondary = readable(mix(fg, bg, lightSurface ? 0.12 : 0.2), surfaces, 4.5)
+      const tertiary = readable(mix(fg, bg, lightSurface ? 0.3 : 0.36), surfaces, 4.5)
+      const caption = readable(mix(fg, bg, lightSurface ? 0.46 : 0.52), surfaces, 4.5)
+      const dimmed = readable(mix(fg, bg, lightSurface ? 0.66 : 0.7), surfaces, 3)
+      const onAccent = onColor(accent)
+      const accentText = readable(accent, surfaces, 4.5)
+      const errorText = readable(red, surfaces, 4.5)
+      const successText = readable(green, surfaces, 4.5)
+      const warnText = readable(yellow, surfaces, 4.5)
+      const doneText = readable(purple, surfaces, 4.5)
+      const idleText = readable(muted, surfaces, 4.5)
+      const hoverAccent = mix(accent, onAccent === '#FFFFFF' ? '#000000' : '#FFFFFF', 0.12)
       return {
         '--dsw-alias-bg-base': bg,
         '--dsw-alias-bg-document-preview': bg,
@@ -190,28 +219,28 @@ window.__ModuleLoader__.load({
         '--dsw-alias-border-l4': rgba(fg, 0.2),
         '--dsw-alias-border-selected': accent,
 
-        '--dsw-alias-label-primary': fg,
+        '--dsw-alias-label-primary': primaryText,
         '--dsw-alias-label-secondary': secondary,
         '--dsw-alias-label-tertiary': tertiary,
         '--dsw-alias-label-caption': caption,
         '--dsw-alias-label-dimmed': dimmed,
-        '--dsw-alias-label-primary-dimmed': mix(fg, bg, 0.1),
-        '--dsw-alias-label-primary-bluish': fg,
-        '--dsw-alias-label-primary-foreground': onColor(accent),
+        '--dsw-alias-label-primary-dimmed': readable(mix(primaryText, bg, 0.1), surfaces, 4.5),
+        '--dsw-alias-label-primary-bluish': primaryText,
+        '--dsw-alias-label-primary-foreground': onAccent,
         '--dsw-alias-label-primary-inverted': bg,
-        '--dsw-alias-label-on-color': onColor(accent),
-        '--dsw-alias-label-deep-diving': mix(accent, fg, 0.45),
+        '--dsw-alias-label-on-color': onAccent,
+        '--dsw-alias-label-deep-diving': readable(mix(accent, fg, 0.45), surfaces, 4.5),
         '--dsw-alias-menu-icon': mix(fg, bg, 0.3),
 
         '--dsw-alias-brand-primary': accent,
         '--dsw-alias-brand-primary-invert': accent,
-        '--dsw-alias-brand-text': accent,
+        '--dsw-alias-brand-text': accentText,
         '--dsw-alias-button-primary-fill': accent,
-        '--dsw-alias-button-primary-hover': mix(accent, '#FFFFFF', 0.12),
+        '--dsw-alias-button-primary-hover': hoverAccent,
         '--dsw-alias-button-primary-dimmed': mix(accent, bg2, 0.55),
         '--dsw-alias-button-contrast-fill': accent,
         '--dsw-alias-button-info-fill': accent,
-        '--dsw-alias-button-info-hover': mix(accent, '#FFFFFF', 0.12),
+        '--dsw-alias-button-info-hover': hoverAccent,
         '--dsw-alias-button-elevated-fill': mix(bg2, fg, 0.08),
         '--dsw-alias-button-floating-fill': bg2,
         '--dsw-alias-button-floating-hover': mix(bg2, fg, 0.05),
@@ -222,25 +251,25 @@ window.__ModuleLoader__.load({
         '--dsw-alias-button-tool-bar-fill-invisible': rgba(bg, 0.36),
         '--dsw-alias-button-tool-bar-hover': rgba(fg, 0.14),
 
-        '--dsw-alias-state-error-primary': red,
-        '--dsw-alias-state-error-secondary': mix(red, fg, 0.2),
-        '--dsw-alias-state-success-primary': green,
-        '--dsw-alias-state-success-secondary': mix(green, fg, 0.2),
+        '--dsw-alias-state-error-primary': errorText,
+        '--dsw-alias-state-error-secondary': readable(mix(errorText, fg, 0.2), surfaces, 4.5),
+        '--dsw-alias-state-success-primary': successText,
+        '--dsw-alias-state-success-secondary': readable(mix(successText, fg, 0.2), surfaces, 4.5),
         '--dsw-alias-state-success-tertiary': mix(green, bg, 0.72),
-        '--dsw-alias-state-warn-primary': yellow,
-        '--dsw-alias-state-warn-secondary': mix(yellow, fg, 0.2),
-        '--dsw-alias-state-warn-label': yellow,
+        '--dsw-alias-state-warn-primary': warnText,
+        '--dsw-alias-state-warn-secondary': readable(mix(warnText, fg, 0.2), surfaces, 4.5),
+        '--dsw-alias-state-warn-label': warnText,
         '--dsw-alias-state-warn-tertiary': mix(yellow, bg, 0.78),
-        '--dsw-alias-state-idle-primary': muted,
-        '--dsw-alias-state-done-primary': purple,
-        '--dsw-alias-state-business-primary': accent,
+        '--dsw-alias-state-idle-primary': idleText,
+        '--dsw-alias-state-done-primary': doneText,
+        '--dsw-alias-state-business-primary': accentText,
         '--dsw-alias-state-business-tertiary': mix(accent, bg, 0.75),
 
         '--dsw-alias-card-fill': bg1,
         '--dsw-alias-card-fill-hover': mix(bg1, fg, 0.05),
         '--dsw-alias-card-tile-fill': rgba(fg, 0.05),
         '--dsw-alias-hovercard-bg': bg2,
-        '--dsw-alias-hovercard-label-primary': fg,
+        '--dsw-alias-hovercard-label-primary': primaryText,
         '--dsw-alias-hovercard-label-secondary': secondary,
         '--dsw-alias-hovercard-label-tertiary': tertiary,
         '--dsw-alias-input-major': bg1,
@@ -249,9 +278,9 @@ window.__ModuleLoader__.load({
         '--dsw-alias-bubble-highlight': mix(bg2, fg, 0.08),
         '--dsw-alias-tip': bg2,
         '--dsw-alias-toast-bg': bg2,
-        '--dsw-alias-toast-label': fg,
+        '--dsw-alias-toast-label': primaryText,
         '--dsw-alias-tooltip-bg': mix(bg2, fg, 0.05),
-        '--dsw-alias-tooltip-label': fg,
+        '--dsw-alias-tooltip-label': primaryText,
         '--dsw-alias-tooltip-key-bg': rgba(fg, 0.14),
         '--dsw-alias-menu-surface-fill': rgba(bg2, 0.94),
         '--dsw-alias-menu-group-header-fill': rgba(bg2, 0.98),
@@ -284,8 +313,8 @@ window.__ModuleLoader__.load({
         '--dsw-alias-interactive-bg-active': rgba(fg, 0.14),
         '--dsw-alias-interactive-bg-hover-accent': rgba(accent, 0.22),
         '--dsw-alias-interactive-bg-hover-danger': rgba(red, 0.16),
-        '--dsw-alias-link': accent,
-        '--dsw-alias-trajectory-accent': accent,
+        '--dsw-alias-link': accentText,
+        '--dsw-alias-trajectory-accent': accentText,
         '--dsw-alias-chart-messages': accent,
         '--dsw-alias-chart-system': muted,
         '--dsw-alias-chart-tools': purple,
@@ -294,7 +323,7 @@ window.__ModuleLoader__.load({
         '--dsw-alias-settings-card-fill': bg1,
         '--dsw-alias-settings-card-stroke': rgba(fg, 0.12),
         '--dsw-alias-bg-document-selection': rgba(accent, 0.28),
-        '--dsw-alias-label-document-preview': fg,
+        '--dsw-alias-label-document-preview': primaryText,
         '--dsw-alias-bg-mask-1': rgba(bg, 0.66),
         '--dsw-alias-bg-mask-2': rgba(bg, 0.78),
         '--dsw-alias-bg-mask-3': rgba(bg, 0.9),
@@ -302,8 +331,8 @@ window.__ModuleLoader__.load({
         '--dsw-alias-bg-mask-drop': rgba(bg2, 0.9),
         '--dsw-alias-border-l2-darkmode-thin': rgba(fg, 0.12),
         '--dsw-alias-brand-primary-new-colorprimary-new-color': accent,
-        '--dsw-alias-hovercard-state-done': green,
-        '--dsw-alias-hovercard-state-error': red,
+        '--dsw-alias-hovercard-state-done': doneText,
+        '--dsw-alias-hovercard-state-error': errorText,
 
         '--dsw-alias-illustration-background': bg1,
         '--dsw-alias-illustration-backing': bg2,
@@ -312,12 +341,12 @@ window.__ModuleLoader__.load({
         '--dsw-alias-illustration-surface': bg2,
         '--dsw-alias-illustration-shadow': rgba(bg, 0.6),
         '--dsw-alias-json-tree-hover': rgba(fg, 0.08),
-        '--dsw-alias-json-tree-icon': muted,
-        '--dsw-alias-json-tree-keyword': purple,
-        '--dsw-alias-json-tree-number': yellow,
-        '--dsw-alias-json-tree-property': accent,
+        '--dsw-alias-json-tree-icon': idleText,
+        '--dsw-alias-json-tree-keyword': doneText,
+        '--dsw-alias-json-tree-number': warnText,
+        '--dsw-alias-json-tree-property': accentText,
         '--dsw-alias-json-tree-punctuation': tertiary,
-        '--dsw-alias-json-tree-string': green,
+        '--dsw-alias-json-tree-string': successText,
         '--dsw-alias-label-deep-diving-shimmer': rgba(fg, 0.55),
         '--dsw-alias-label-shimmer': rgba(fg, 0.4),
 
@@ -333,7 +362,7 @@ window.__ModuleLoader__.load({
         '--dsw-alias-file-diff-deleted-bg': rgba(red, 0.12),
         '--dsw-alias-file-diff-deleted-gutter': rgba(red, 0.3),
         '--dsw-alias-file-diff-deleted-marker': red,
-        '--dsw-alias-toast-action': accent,
+        '--dsw-alias-toast-action': accentText,
         '--dsw-alias-turn-trigger-bg': bg1,
         '--dsw-alias-turn-trigger-bg-hover': bg2,
         '--dsw-alias-onboarding-accent': accent,
@@ -406,8 +435,8 @@ window.__ModuleLoader__.load({
     }
 
     function endpoint(path) {
-      const relative = 'vscode-themes/' + trimLeadingSlashes(path)
-      if (typeof document === 'undefined') return '/' + relative
+      const relative = '/vscode-themes/' + trimLeadingSlashes(path)
+      if (typeof document === 'undefined') return relative
       const url = new URL(relative, document.baseURI)
       return url.pathname + url.search
     }
@@ -569,7 +598,6 @@ window.__ModuleLoader__.load({
         fontSize: '14px',
         lineHeight: '22px',
         cursor: 'pointer',
-        outline: 'none',
         backgroundImage: 'url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2212%22%20height=%2212%22%20viewBox=%220%200%2012%2012%22%3E%3Cpath%20d=%22M3%204.5%206%207.5%209%204.5%22%20fill=%22none%22%20stroke=%22%238B919C%22%20stroke-width=%221.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'right 10px center',
@@ -615,16 +643,21 @@ window.__ModuleLoader__.load({
     const OVERRIDE_SOURCE = 'vscode-themes'
 
     function apply(ctx) {
-      const theme = ctx.theme || ctx.get('theme')
+      const getService = function (name) {
+        return typeof ctx.get === 'function' ? ctx.get(name) : null
+      }
+      const theme = ctx.theme || getService('theme')
       if (!theme) return
-      const slots = ctx.slots || ctx.get('slots')
+      const slots = ctx.slots || getService('slots')
       const canOverride = typeof theme.overrideTokens === 'function'
       if (!canOverride) console.warn('[vscode-themes] 当前主题服务不支持 token 覆盖')
       let overrideDispose = null
       let saveSequence = 0
+      let saveQueue = Promise.resolve()
+      let disposed = false
 
       function applyOverrides() {
-        if (!canOverride) return false
+        if (disposed || !canOverride) return false
         try {
           overrideDispose = theme.overrideTokens(OVERRIDE_SOURCE, buildOverrides(store.darkThemeId, store.lightThemeId))
           return true
@@ -635,6 +668,7 @@ window.__ModuleLoader__.load({
       }
 
       function adoptPreference(preference) {
+        if (disposed) return
         const next = preference || makePreference(DEFAULT_DARK, DEFAULT_LIGHT)
         store.darkThemeId = next.darkThemeId
         store.lightThemeId = next.lightThemeId
@@ -653,8 +687,9 @@ window.__ModuleLoader__.load({
             headers: { accept: 'application/json' },
             cache: 'no-store'
           })
-          if (!response.ok) return
+          if (disposed || !response.ok) return
           const payload = await response.json()
+          if (disposed) return
           const hostPreference = normalizePreference(
             payload && payload.preference !== undefined ? payload.preference : payload
           )
@@ -682,25 +717,32 @@ window.__ModuleLoader__.load({
       })()
 
       function persistPreference() {
+        if (disposed) return
         const preference = currentPreference()
         const seq = ++saveSequence
         store.status = 'saving'
         emit()
-        requestPreference(preference).then(function () {
-          if (seq !== saveSequence) return
-          store.saved = preference
-          writeCache(preference)
-          store.status = null
-          emit()
-        }).catch(function (error) {
-          if (seq !== saveSequence) return
-          console.warn('[vscode-themes] 保存主题偏好失败', error)
-          store.status = 'error'
-          emit()
-        })
+        const run = function () {
+          if (disposed || seq !== saveSequence) return Promise.resolve()
+          return requestPreference(preference).then(function () {
+            if (disposed || seq !== saveSequence) return
+            store.saved = preference
+            writeCache(preference)
+            store.status = null
+            emit()
+          }).catch(function (error) {
+            if (disposed || seq !== saveSequence) return
+            console.warn('[vscode-themes] 保存主题偏好失败', error)
+            store.status = 'error'
+            emit()
+          })
+        }
+        // Serialize writes: the host is last-write-wins, so requests must keep selection order.
+        saveQueue = saveQueue.then(run, run)
       }
 
       function selectTheme(kind, id) {
+        if (disposed) return
         if (kind === 'dark') {
           if (!DARK_SET.has(id)) return
           store.darkThemeId = id
@@ -717,7 +759,9 @@ window.__ModuleLoader__.load({
       function ThemeRow() {
         const [state, setState] = useState(snapshot())
         useEffect(function () {
-          return subscribe(function () { setState(snapshot()) })
+          const unsubscribe = subscribe(function () { setState(snapshot()) })
+          setState(snapshot())
+          return unsubscribe
         }, [])
 
         const status = state.status
@@ -747,7 +791,7 @@ window.__ModuleLoader__.load({
         return h('div', { style: styles.row },
           h('div', { style: styles.text },
             h('div', { style: styles.title }, '配色'),
-            statusText ? h('div', { style: styles.statusLine },
+            statusText ? h('div', { style: styles.statusLine, role: 'status', 'aria-live': 'polite' },
               h('span', { style: status === 'error' ? Object.assign({}, styles.status, styles.statusError) : styles.status }, statusText),
               status === 'error' ? h('button', {
                 type: 'button',
@@ -788,6 +832,8 @@ window.__ModuleLoader__.load({
       if (typeof ctx.effect === 'function') {
         ctx.effect(function () {
           return function () {
+            disposed = true
+            saveSequence += 1
             if (typeof overrideDispose === 'function') {
               try { overrideDispose() } catch (error) {}
             }

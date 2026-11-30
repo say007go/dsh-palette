@@ -1,9 +1,10 @@
 {
   "name": "dsh-vscode-themes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DSH 配色插件：29 款 VS Code 精选低饱和主题（17 深色 + 12 浅色），深/浅双主题随外观自动采用，选中即时生效并自动保存。",
   "type": "module",
   "main": "./lib/index.js",
+  "icon": "./icon.svg",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./client/client.js",
@@ -14,7 +15,9 @@
     "lib/",
     "client/",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "icon.svg"
   ],
   "keywords": [
     "dsh",
@@ -24,6 +27,7 @@
     "light"
   ],
   "license": "MIT",
+  "author": "say007go <say007go@users.noreply.github.com>",
   "engines": {
     "node": ">=18.0.0"
   },

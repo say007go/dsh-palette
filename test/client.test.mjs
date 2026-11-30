@@ -163,24 +163,126 @@ test('builds light and dark override pairs for every token', function () {
   assert.equal(fallback['--dsw-alias-bg-base'].light, internals.buildTokens(internals.THEME_MAP.get(internals.DEFAULT_LIGHT))['--dsw-alias-bg-base'])
 })
 
-test('body and secondary text stay readable for dark and light themes', function () {
+test('all text and state tokens meet contrast targets on every surface', function () {
   const internals = client.__internals
+  const textTokens = [
+    '--dsw-alias-label-primary',
+    '--dsw-alias-label-primary-dimmed',
+    '--dsw-alias-label-primary-bluish',
+    '--dsw-alias-label-secondary',
+    '--dsw-alias-label-tertiary',
+    '--dsw-alias-label-caption',
+    '--dsw-alias-label-document-preview',
+    '--dsw-alias-brand-text',
+    '--dsw-alias-link',
+    '--dsw-alias-trajectory-accent',
+    '--dsw-alias-state-error-primary',
+    '--dsw-alias-state-error-secondary',
+    '--dsw-alias-state-success-primary',
+    '--dsw-alias-state-success-secondary',
+    '--dsw-alias-state-warn-primary',
+    '--dsw-alias-state-warn-secondary',
+    '--dsw-alias-state-warn-label',
+    '--dsw-alias-state-idle-primary',
+    '--dsw-alias-state-done-primary',
+    '--dsw-alias-state-business-primary',
+    '--dsw-alias-hovercard-label-primary',
+    '--dsw-alias-hovercard-label-secondary',
+    '--dsw-alias-hovercard-label-tertiary',
+    '--dsw-alias-hovercard-state-done',
+    '--dsw-alias-hovercard-state-error',
+    '--dsw-alias-toast-label',
+    '--dsw-alias-toast-action',
+    '--dsw-alias-tooltip-label',
+    '--dsw-alias-label-deep-diving',
+    '--dsw-alias-json-tree-icon',
+    '--dsw-alias-json-tree-keyword',
+    '--dsw-alias-json-tree-number',
+    '--dsw-alias-json-tree-property',
+    '--dsw-alias-json-tree-string'
+  ]
+  const baseColors = ['bg', 'bg1', 'bg2', 'fg', 'muted', 'accent', 'red', 'green', 'yellow', 'purple']
   for (const theme of internals.THEMES) {
+    for (const key of baseColors) {
+      assert.match(theme[key], /^#[0-9A-Fa-f]{6}$/, theme.id + ' has an invalid ' + key)
+    }
     const tokens = internals.buildTokens(theme)
-    const body = internals.contrast(theme.fg, theme.bg)
-    assert.ok(body >= 4.5, theme.id + ' body contrast ' + body.toFixed(2))
-    const secondary = internals.contrast(tokens['--dsw-alias-label-secondary'], theme.bg)
-    assert.ok(secondary >= 3.5, theme.id + ' secondary contrast ' + secondary.toFixed(2))
+    for (const surface of [theme.bg, theme.bg1, theme.bg2]) {
+      for (const name of textTokens) {
+        const ratio = internals.contrast(tokens[name], surface)
+        assert.ok(ratio >= 4.5, theme.id + ' ' + name + ' on ' + surface + ' is ' + ratio.toFixed(2))
+      }
+      const dimmed = internals.contrast(tokens['--dsw-alias-label-dimmed'], surface)
+      assert.ok(dimmed >= 3, theme.id + ' dimmed on ' + surface + ' is ' + dimmed.toFixed(2))
+    }
+    const on = tokens['--dsw-alias-label-on-color']
+    const onAccent = internals.contrast(on, theme.accent)
+    const onHover = internals.contrast(on, tokens['--dsw-alias-button-primary-hover'])
+    assert.ok(onAccent >= 4.5, theme.id + ' on-color/accent is ' + onAccent.toFixed(2))
+    assert.ok(onHover >= 4.5, theme.id + ' on-color/hover is ' + onHover.toFixed(2))
   }
 })
 
-test('hex helpers and endpoint behave', function () {
+test('hex helpers, endpoints, and null preferences behave', function () {
   const internals = client.__internals
   assert.deepEqual(internals.parseHex('#1E1E2E'), { r: 30, g: 30, b: 46 })
   assert.deepEqual(internals.parseHex('#ABC'), { r: 170, g: 187, b: 204 })
   assert.equal(internals.mix('#000000', '#FFFFFF', 0.5), '#808080')
   assert.equal(internals.luminance('#FFFFFF'), 1)
   assert.equal(internals.endpoint('api/preference'), '/vscode-themes/api/preference')
+  assert.equal(internals.normalizePreference({ darkThemeId: null, lightThemeId: null }), null)
+  const original = globalThis.document
+  globalThis.document = { baseURI: 'http://127.0.0.1:3000/app/index.html' }
+  try {
+    assert.equal(internals.endpoint('api/preference'), '/vscode-themes/api/preference')
+    assert.equal(internals.endpoint('/api/health'), '/vscode-themes/api/health')
+  } finally {
+    if (original === undefined) delete globalThis.document
+    else globalThis.document = original
+  }
+})
+
+test('teardown prevents a late hydration response from overriding tokens', async function () {
+  const originalFetch = globalThis.fetch
+  let resolveFetch = null
+  let overrides = 0
+  let posts = 0
+  globalThis.fetch = function () {
+    return new Promise(function (resolve) { resolveFetch = resolve })
+  }
+  try {
+    const effects = []
+    const theme = {
+      overrideTokens() {
+        overrides += 1
+        return function () {}
+      }
+    }
+    const slots = {
+      inject(name, callback) { callback(); return function () {} },
+      register() { return function () {} }
+    }
+    client.apply({
+      theme: theme,
+      slots: slots,
+      effect(callback) { effects.push(callback) }
+    })
+    assert.equal(overrides, 1)
+    const teardown = effects[0]()
+    teardown()
+    resolveFetch({
+      ok: true,
+      status: 200,
+      json: async function () {
+        return { ok: true, preference: { darkThemeId: 'nord', lightThemeId: 'nord-light' } }
+      }
+    })
+    await flush()
+    assert.equal(overrides, 1)
+    assert.equal(posts, 0)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })
 
 test('one paired row applies overrides and saves immediately', async function () {
@@ -276,6 +378,83 @@ test('one paired row applies overrides and saves immediately', async function ()
       if (typeof dispose === 'function') dispose()
     }
     assert.equal(disposed, true)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('serializes an in-flight save before sending the newer selection', async function () {
+  const originalFetch = globalThis.fetch
+  const posts = []
+  globalThis.fetch = function (url, options) {
+    const method = options && options.method ? options.method : 'GET'
+    if (method === 'GET') {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async function () { return { ok: true, preference: null } }
+      })
+    }
+    const body = JSON.parse(options.body)
+    return new Promise(function (resolve) {
+      posts.push({
+        body: body,
+        resolve: function () {
+          resolve({
+            ok: true,
+            status: 200,
+            json: async function () { return { ok: true, preference: body } }
+          })
+        }
+      })
+    })
+  }
+  try {
+    const effects = []
+    const theme = {
+      overrideTokens() { return function () {} }
+    }
+    const rows = new Map()
+    const slots = {
+      inject(name, callback) { callback(); return function () {} },
+      register(meta, component) { rows.set(meta.id, component); return function () {} }
+    }
+    client.apply({
+      theme: theme,
+      slots: slots,
+      effect(callback) { effects.push(callback) }
+    })
+    await flush()
+
+    const tree = rows.get('vscode-themes')()
+    const darkSelect = tree.children[1].children.filter(function (child) {
+      return child && child.type === 'label'
+    })[0].children[1]
+    const defaultLight = client.__internals.DEFAULT_LIGHT
+
+    darkSelect.props.onChange({ target: { value: 'nord' } })
+    await flush()
+    assert.equal(posts.length, 1)
+    assert.deepEqual(posts[0].body, { darkThemeId: 'nord', lightThemeId: defaultLight })
+
+    darkSelect.props.onChange({ target: { value: 'ayu-dark' } })
+    await flush()
+    assert.equal(posts.length, 1, 'the newer save must wait for the in-flight request')
+    assert.match(textOf(rows.get('vscode-themes')()), /保存中/)
+
+    posts[0].resolve()
+    await flush()
+    assert.equal(posts.length, 2)
+    assert.deepEqual(posts[1].body, { darkThemeId: 'ayu-dark', lightThemeId: defaultLight })
+
+    posts[1].resolve()
+    await flush()
+    assert.match(textOf(rows.get('vscode-themes')()), /已保存/)
+
+    for (const effect of effects) {
+      const dispose = effect()
+      if (typeof dispose === 'function') dispose()
+    }
   } finally {
     globalThis.fetch = originalFetch
   }

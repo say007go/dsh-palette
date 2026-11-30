@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -259,4 +259,46 @@ test('rejects cross-site writes and invalid preferences', async function () {
   const missingRoute = await call(handler, { url: '/vscode-themes/api/nope' })
   assert.equal(missingRoute.status, 404)
   assert.equal(readPreference(file), null)
+})
+
+test('clears explicit null pairs, compares origins case-insensitively, and sends nosniff', async function () {
+  const file = workspace()
+  const handler = createHandler({ file })
+
+  const clearedPair = await call(handler, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ preference: { darkThemeId: null, lightThemeId: null } })
+  })
+  assert.equal(clearedPair.status, 200)
+  assert.deepEqual(JSON.parse(clearedPair.body), { ok: true, preference: null })
+  assert.equal(readPreference(file), null)
+
+  const saved = await call(handler, {
+    method: 'POST',
+    headers: jsonHeaders({ host: 'LOCALHOST:3000', origin: 'http://localhost:3000' }),
+    body: JSON.stringify(pair('nord', 'nord-light'))
+  })
+  assert.equal(saved.status, 200)
+
+  const health = await call(handler, { url: '/vscode-themes/api/health' })
+  assert.equal(health.headers['x-content-type-options'], 'nosniff')
+  assert.equal(health.headers['cache-control'], 'no-store')
+})
+
+test('returns a generic 500 without leaking filesystem paths', async function () {
+  const directory = mkdtempSync(join(tmpdir(), 'vscode-themes-blocked-'))
+  const target = join(directory, 'settings.json')
+  mkdirSync(target)
+  const handler = createHandler({ file: target })
+  const response = await call(handler, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify(pair('nord', 'nord-light'))
+  })
+  assert.equal(response.status, 500)
+  const payload = JSON.parse(response.body)
+  assert.equal(payload.ok, false)
+  assert.equal(payload.error, '主题偏好保存失败')
+  assert.equal(payload.error.indexOf(directory), -1)
 })
