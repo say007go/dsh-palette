@@ -400,18 +400,17 @@ window.__ModuleLoader__.load({
       row: {
         display: 'flex',
         alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '8px',
+        flexWrap: 'nowrap',
+        gap: '16px',
         padding: '16px 0',
         borderBottom: '0.5px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.12))'
       },
       text: {
-        flex: '1 1 240px',
-        minWidth: '220px',
+        flex: '1 1 auto',
+        minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
-        gap: '4px',
-        paddingRight: '24px'
+        gap: '4px'
       },
       title: {
         fontSize: '14px',
@@ -428,8 +427,8 @@ window.__ModuleLoader__.load({
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
-        flex: '0 1 auto',
-        flexWrap: 'wrap'
+        flex: '0 0 auto',
+        flexWrap: 'nowrap'
       },
       select: {
         appearance: 'none',
